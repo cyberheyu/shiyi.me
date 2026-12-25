@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7e4dd"/>
+      <stop offset="0.55" stop-color="#f1eee7"/>
+      <stop offset="1" stop-color="#d8dde1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#paper)"/>
+  <g fill="none" stroke="#8f8b83" stroke-width="2">
+    <path d="M96 112H1104"/>
+    <path d="M96 563H1104"/>
+  </g>
+  <g fill="#6a665f" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="21" letter-spacing="4">
+    <text x="96" y="92">FORMAT &amp; TYPOGRAPHY TEST</text>
+    <text x="1104" y="598" text-anchor="end">SHIYI.ME / ARTICLE SPECIMEN</text>
+  </g>
+  <text x="600" y="335" text-anchor="middle" fill="#20201e" font-family="'Noto Serif SC','Songti SC','SimSun',serif" font-size="102" font-weight="700" letter-spacing="5">排版与格式测试</text>
+  <text x="600" y="417" text-anchor="middle" fill="#52504b" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="31" letter-spacing="3">从标题、列表、表格到代码与参考资料</text>
+  <g fill="#6a665f" font-family="Georgia,'Times New Roman',serif" font-size="30" text-anchor="middle">
+    <text x="225" y="492">Aa</text>
+    <text x="375" y="492">永</text>
+    <text x="525" y="492">123</text>
+    <text x="675" y="492">“”</text>
+    <text x="825" y="492">&amp;</text>
+    <text x="975" y="492">→</text>
+  </g>
+</svg>

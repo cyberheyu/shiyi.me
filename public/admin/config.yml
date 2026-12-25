@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: cyberheyu/shiyi.me
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: blog
+    label: 文章
+    label_singular: 文章
+    folder: src/data/blog
+    extension: md
+    format: yaml-frontmatter
+    create: true
+    delete: true
+    sortable_fields:
+      - date
+      - title
+    fields:
+      - label: 标题
+        name: title
+        widget: string
+        required: true
+
+      - label: 摘要
+        name: abstract
+        widget: text
+        required: false
+        hint: 显示在文章标题下方；留空时不会显示摘要。
+
+      - label: 发布日期
+        name: date
+        widget: datetime
+        type: date
+        required: true
+
+      - label: 作者
+        name: author
+        widget: string
+        required: true
+        default: 和豫
+
+      - label: 标签
+        name: tags
+        widget: list
+        required: false
+        default: []
+        field:
+          label: 标签
+          name: item
+          widget: string
+
+      - label: 草稿
+        name: isDraft
+        widget: boolean
+        required: true
+        default: true
+        hint: 开启时不会出现在博客列表和 RSS 中；关闭后才会正式发布。
+
+      - label: 精选
+        name: isFeatured
+        widget: boolean
+        required: true
+        default: false
+
+      - label: 封面图
+        name: coverImage
+        widget: image
+        required: false
+        choose_url: true
+        hint: 可以上传新图片，也可以保留已有的图片地址。
+
+      - label: 正文
+        name: body
+        widget: markdown
+        required: false

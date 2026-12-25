@@ -1,9 +1,59 @@
 ---
-const { photoUrl , photoName , photoWhere , photoId , photoWhen } = Astro.props
+interface Props {
+  photoUrl: string
+  photoName: string
+  photoWhere: string
+  photoId: number
+}
+
+const { photoUrl, photoName, photoWhere, photoId } = Astro.props
 ---
 
-<div id={photoId} p-5 mb-5 un-flex flex-col un-rounded-lg items-center class="bg-[#FCFCFC] dark:bg-[#111111]">
-    <img w-full h-auto src={photoUrl} alt={photoName} loading="lazy">
-    <p pt-5 text-sm>{photoWhere}</p>
-    <p pt-2 text-lg class="text-[#202020] dark:text-[#EEEEEE]">{photoName}</p>
-</div>
+<figure id={String(photoId)} class="photo-card">
+  <img src={photoUrl} alt={photoName} loading="lazy" />
+  <figcaption>
+    <p class="photo-where">{photoWhere}</p>
+    <p class="photo-name">{photoName}</p>
+  </figcaption>
+</figure>
+
+<style>
+  .photo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 0 1.25rem;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--surface);
+  }
+
+  .photo-card img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .photo-card figcaption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+  }
+
+  .photo-where {
+    margin-block-start: 1.25rem;
+    color: var(--article-meta);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+
+  .photo-name {
+    margin-block-start: 0.5rem;
+    color: var(--article-heading);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+</style>

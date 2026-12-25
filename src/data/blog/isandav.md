@@ -48,16 +48,13 @@ coverImage: 'https://images.pexels.com/photos/783737/pexels-photo-783737.jpeg?au
 
 再举一些例子：
 
-1. 
-	- I graduated in 2023. 我2023年毕业了。
-	- 2023 witnessed my graduation. 2023年见证了我的毕业。
+1. I graduated in 2023. 我2023年毕业了。
+   - 2023 witnessed my graduation. 2023年见证了我的毕业。
 
-2. 
-	- I last courage. 我丧失了勇气。
-	- The courage deserted me. 勇气离我而去。
+2. I last courage. 我丧失了勇气。
+   - The courage deserted me. 勇气离我而去。
 
-3. 
-	- I was too surprised to speak. 我惊讶地说不出话来。
-	- A great surprise deprived me of my ability to speak. 惊讶剥夺了我说话的能力。
+3. I was too surprised to speak. 我惊讶地说不出话来。
+   - A great surprise deprived me of my ability to speak. 惊讶剥夺了我说话的能力。
 
 其实这个无灵主语加有灵动词是一种思维方式。如果你把这种思维方式运用在英语写作当中，定会大大提升你的语言质量。

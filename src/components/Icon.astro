@@ -1,0 +1,16 @@
+---
+import { type IconName, icons } from '../lib/icons'
+
+interface Props {
+  name: IconName
+  size?: number
+}
+
+const { name, size = 24 } = Astro.props
+
+const markup = icons[name]
+  .replace('width="24" height="24"', `width="${size}" height="${size}"`)
+  .replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
+---
+
+<Fragment set:html={markup} />

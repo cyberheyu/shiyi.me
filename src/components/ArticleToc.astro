@@ -1,0 +1,152 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[]
+}
+
+const { headings } = Astro.props
+const items = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ ...heading, text: heading.text.trim() }))
+---
+
+{items.length > 0 && (
+  <nav class="article-toc" aria-label="本页目录" data-article-toc>
+    <ol>
+      {items.map((heading, index) => (
+        <li>
+          <a
+            href={`#${heading.slug}`}
+            class="article-toc-link"
+            data-toc-target={heading.slug}
+            data-label={heading.text}
+            aria-label={heading.text}
+            aria-current={index === 0 ? 'location' : undefined}
+          />
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .article-toc {
+    display: none;
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-end: 1rem;
+    z-index: 40;
+    transform: translateY(-50%);
+  }
+
+  .article-toc ol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-toc li {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .article-toc-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    inline-size: 2.25rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .article-toc-link::before {
+    content: '';
+    display: block;
+    inline-size: 0.875rem;
+    block-size: 2px;
+    border-radius: 999px;
+    background: var(--article-rule-strong);
+    transition:
+      inline-size 160ms ease,
+      block-size 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .article-toc-link:hover::before {
+    inline-size: 1.25rem;
+    background: var(--link-accent);
+  }
+
+  .article-toc-link[aria-current='location']::before {
+    inline-size: 1.5rem;
+    block-size: 3px;
+    background: var(--article-heading);
+  }
+
+  .article-toc-link:focus-visible {
+    outline: 2px solid var(--article-focus);
+    outline-offset: 2px;
+  }
+
+  .article-toc-link::after {
+    content: attr(data-label);
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + 0.55rem);
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.4rem;
+    background: #171717;
+    color: #f5f5f5;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(0.25rem, -50%);
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease,
+      visibility 140ms ease;
+  }
+
+  .article-toc-link:hover::after,
+  .article-toc-link:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+
+  @media (min-width: 1024px) {
+    .article-toc {
+      display: block;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .article-toc-link::after {
+      background: #f5f5f5;
+      color: #1d1e20;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article-toc-link::before,
+    .article-toc-link::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { initArticleToc } from '../scripts/article-toc'
+
+  initArticleToc()
+</script>

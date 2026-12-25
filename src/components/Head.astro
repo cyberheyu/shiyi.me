@@ -1,14 +1,40 @@
 ---
-import { ClientRouter } from 'astro:transitions';
----
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="shortcut icon" href="/at.ico" type="image/x-icon">
-    <meta name="generator" content={Astro.generator} />
-    <title>拾遗</title>
-    <mata name="description" content="浮生若梦，拾遗几何。" />
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  type?: 'website' | 'article'
+}
 
-    <ClientRouter />
-    <slot />
+const {
+  title = '拾遗',
+  description = '浮生若梦，拾遗几何。',
+  image,
+  type = 'website',
+} = Astro.props
+
+const site = Astro.site ?? new URL('https://shiyi.me')
+const pageTitle = title === '拾遗' ? title : `${title} · 拾遗`
+const canonicalURL = new URL(Astro.url.pathname, site).href
+const socialImage = image
+  ? new URL(image, site).href
+  : 'https://oss.shiyi.me/og.jpg'
+---
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="shortcut icon" href="/at.ico" type="image/x-icon" />
+  <meta name="generator" content={Astro.generator} />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalURL} />
+
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:type" content={type} />
+  <meta property="og:image" content={socialImage} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta property="og:description" content={description} />
+
+  <slot />
 </head>

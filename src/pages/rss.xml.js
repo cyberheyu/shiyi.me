@@ -5,7 +5,9 @@ import MarkdownIt from 'markdown-it';
 const parser = new MarkdownIt();
 
 export async function GET(context) {
-  const blog = await getCollection('blog');
+  const blog = (await getCollection('blog'))
+    .filter((post) => !post.data.isDraft)
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return rss({
     title: '拾遗',
     description: '浮生若梦，拾遗几何。',

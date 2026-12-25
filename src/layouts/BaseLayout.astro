@@ -1,0 +1,36 @@
+---
+import Head from '../components/Head.astro'
+import SiteHeader from '../components/SiteHeader.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import '../styles/tokens.css'
+import '../styles/base.css'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  type?: 'website' | 'article'
+}
+
+const { title, description, image, type } = Astro.props
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <Head title={title} description={description} image={image} type={type} />
+  <body>
+    <SiteHeader />
+    <main class="site-frame">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  .site-frame {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+</style>

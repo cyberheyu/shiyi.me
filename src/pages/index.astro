@@ -1,10 +1,8 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PageIntro from '../components/PageIntro.astro'
 ---
 
-<Layout>
-	<Welcome />
-	
-</Layout>
+<BaseLayout>
+  <PageIntro title="拾遗" lead="浮生若梦，拾遗几何。" />
+</BaseLayout>

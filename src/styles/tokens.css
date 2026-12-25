@@ -1,0 +1,73 @@
+/*
+ * 拾遗的设计变量
+ * 颜色、字体与尺寸只在这里定义；组件和文章样式通过变量引用。
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --page-bg: #f5f5f5;
+  --page-text: #646464;
+  --page-heading: #202020;
+  --surface: #fcfcfc;
+
+  --article-text: #404040;
+  --article-heading: #171717;
+  --article-meta: #646464;
+  --article-quote: #525252;
+  --article-marker: #5c5c5c;
+  --article-rule: #d4d4d4;
+  --article-rule-strong: #8a8a8a;
+  --article-soft: #ededed;
+  --article-code-bg: #e8e8e8;
+  --article-code-block: #efefef;
+  --article-code-text: #262626;
+  --article-link: #171717;
+  --article-link-hover: #6b21a8;
+  --article-focus: #6d28d9;
+  --article-selection: #ddd6fe;
+  --article-mark-bg: #f6e7a8;
+  --article-mark-text: #2b2615;
+
+  --link-accent: #6b21a8;
+  --link-accent-hover: #581c87;
+  --link-quiet: #4b5f72;
+  --link-quiet-hover: #263b4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #1d1e20;
+    --page-text: #b4b4b4;
+    --page-heading: #eeeeee;
+    --surface: #111111;
+
+    --article-text: #e5e5e5;
+    --article-heading: #f5f5f5;
+    --article-meta: #b4b4b4;
+    --article-quote: #c4c4c4;
+    --article-marker: #b4b4b4;
+    --article-rule: #404040;
+    --article-rule-strong: #737373;
+    --article-soft: #262626;
+    --article-code-bg: #303030;
+    --article-code-block: #111214;
+    --article-code-text: #f0f0f0;
+    --article-link: #f5f5f5;
+    --article-link-hover: #d8b4fe;
+    --article-focus: #e9d5ff;
+    --article-selection: #4c1d95;
+    --article-mark-bg: #5b4b17;
+    --article-mark-text: #fff1bb;
+
+    --link-accent: #d8b4fe;
+    --link-accent-hover: #f3e8ff;
+    --link-quiet: #b8c7d9;
+    --link-quiet-hover: #f5f5f5;
+  }
+}
