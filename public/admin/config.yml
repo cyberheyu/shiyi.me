@@ -1,5 +1,30 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 
+app_title: 是宜 · 写作后台
+site_url: https://shiyi.me
+display_url: https://shiyi.me
+
+logo:
+  src: /yin-yang.png
+  show_in_header: true
+
+theme:
+  colors:
+    accent:
+      light: '#4b5f72'
+      dark: '#b8c7d9'
+    neutral:
+      light: '#646464'
+      dark: '#b4b4b4'
+    background:
+      light: '#f5f5f5'
+      dark: '#1d1e20'
+  fonts:
+    body: '"Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
+    heading: '"Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
+    monospace: '"JetBrains Mono", Consolas, monospace'
+  border_radius: 8
+
 backend:
   name: github
   repo: cyberheyu/shiyi.me
@@ -78,3 +103,65 @@ collections:
         name: body
         widget: markdown
         required: false
+
+  - name: shiyi
+    label: 拾遗
+    label_singular: 拾遗
+    folder: src/data/shiyi
+    extension: md
+    format: yaml-frontmatter
+    create: true
+    delete: true
+    sortable_fields:
+      - date
+      - kind
+    fields:
+      - label: 类型
+        name: kind
+        widget: select
+        required: true
+        default: note
+        options:
+          - label: 短记
+            value: note
+          - label: 摘录
+            value: excerpt
+          - label: 链接
+            value: link
+
+      - label: 日期
+        name: date
+        widget: datetime
+        type: date
+        required: true
+
+      - label: 草稿
+        name: isDraft
+        widget: boolean
+        required: true
+        default: true
+        hint: 开启时不会出现在拾遗页面；关闭后才会公开。
+
+      - label: 标题
+        name: title
+        widget: string
+        required: false
+        hint: 短记和摘录可以留空；链接类型请填写链接标题。
+
+      - label: 链接地址
+        name: url
+        widget: string
+        required: false
+        hint: 仅链接类型需要，填写完整的 https:// 地址。
+
+      - label: 来源
+        name: source
+        widget: string
+        required: false
+        hint: 仅摘录类型需要，例如：苏轼《临江仙》。
+
+      - label: 内容
+        name: body
+        widget: markdown
+        required: false
+        hint: 短记写正文；摘录写引用原文；链接可以写一句推荐理由。

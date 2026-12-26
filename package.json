@@ -9,7 +9,10 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "predev": "node scripts/build-preview-css.mjs",
     "build": "astro build",
+    "prebuild": "node scripts/build-preview-css.mjs",
+    "build:preview-css": "node scripts/build-preview-css.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",

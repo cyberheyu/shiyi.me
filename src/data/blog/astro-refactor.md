@@ -1,7 +1,7 @@
 ---
 isDraft: false
 isFeatured: false
-title: '给拾遗换一副骨架：Astro 5 到 7 的重构手记'
+title: '给拾遗换一副骨架： Astro 5 到 7 的重构手记'
 abstract: '今天做了一件拖了很久的事：没有换掉 Astro，却把站点从依赖、布局、样式到写作方式重新理了一遍。这篇文章记录为什么重构、最后留下什么，以及哪些看起来很美的尝试又被我删掉了。'
 date: '2026-12-26'
 author: '和豫'

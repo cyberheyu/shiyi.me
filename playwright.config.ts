@@ -10,7 +10,6 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
-    channel: 'msedge',
     headless: true,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
@@ -24,12 +23,30 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      use: { viewport: { width: 1440, height: 1000 } },
+      use: {
+        browserName: 'chromium',
+        channel: 'msedge',
+        viewport: { width: 1440, height: 1000 },
+      },
     },
     {
       name: 'mobile',
       use: {
-        viewport: { width: 375, height: 844 },
+        browserName: 'chromium',
+        channel: 'msedge',
+        viewport: { width: 393, height: 852 },
+        deviceScaleFactor: 3,
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+    {
+      name: 'mobile-safari',
+      use: {
+        browserName: 'webkit',
+        viewport: { width: 393, height: 852 },
+        deviceScaleFactor: 3,
+        hasTouch: true,
         isMobile: true,
       },
     },

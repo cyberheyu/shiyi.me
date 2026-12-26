@@ -1,0 +1,54 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro'
+import ArticleToc from '../../components/ArticleToc.astro'
+import Icon from '../../components/Icon.astro'
+import { formatPostDate } from '../../lib/dates'
+import { getCollection, render } from 'astro:content'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.isDraft)
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }))
+}
+
+const { post } = Astro.props
+const { Content, headings } = await render(post)
+const description = post.data.abstract || post.data.title
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={description}
+  image={post.data.coverImage || undefined}
+>
+  <article class="article">
+    {post.data.coverImage && (
+      <div class="article-cover">
+        <img src={post.data.coverImage} alt={post.data.title} class="article-cover-image" />
+      </div>
+    )}
+    <header class="article-header">
+      <h1 class="article-title">{post.data.title}</h1>
+      {post.data.abstract && <p class="article-abstract">{post.data.abstract}</p>}
+      <div class="article-meta">
+        <Icon name="calendar" />
+        <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+        <span class="article-meta-gap" aria-hidden="true"></span>
+        <Icon name="pen" size={18} />
+        <span>{post.data.author}</span>
+      </div>
+    </header>
+    <div class="article-body">
+      <Content />
+    </div>
+  </article>
+  <ArticleToc headings={headings} />
+</ArticleLayout>
+
+<script>
+  import { initArticleEnhancements } from '../../scripts/article-enhancements'
+
+  initArticleEnhancements()
+</script>

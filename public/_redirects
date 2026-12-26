@@ -1,0 +1,7 @@
+# Cloudflare Pages / Netlify 的 HTTP 301 规则。
+# 其他静态托管仍会使用各旧页面内生成的 meta refresh 跳转页。
+/blog /writing/ 301
+/blog/ /writing/ 301
+/blog/* /writing/:splat 301
+/shiyi /notes/ 301
+/shiyi/ /notes/ 301

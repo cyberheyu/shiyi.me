@@ -1,0 +1,794 @@
+/*
+ * Generated file. Do not edit directly.
+ * Run `pnpm build:preview-css` to regenerate from src/styles.
+ */
+/* tokens.css */
+/*
+ * 拾遗的设计变量
+ * 颜色、字体与尺寸只在这里定义；组件和文章样式通过变量引用。
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --page-bg: #f5f5f5;
+  --page-text: #646464;
+  --page-heading: #202020;
+  --surface: #fcfcfc;
+
+  --article-text: #404040;
+  --article-heading: #171717;
+  --article-meta: #646464;
+  --article-quote: #525252;
+  --article-marker: #5c5c5c;
+  --article-rule: #d4d4d4;
+  --article-rule-strong: #8a8a8a;
+  --article-soft: #ededed;
+  --article-code-bg: #e8e8e8;
+  --article-code-block: #efefef;
+  --article-code-text: #262626;
+  --article-link: #171717;
+  --article-link-hover: #6b21a8;
+  --article-focus: #6d28d9;
+  --article-selection: #ddd6fe;
+  --article-mark-bg: #f6e7a8;
+  --article-mark-text: #2b2615;
+
+  --link-accent: #6b21a8;
+  --link-accent-hover: #581c87;
+  --link-quiet: #4b5f72;
+  --link-quiet-hover: #263b4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #1d1e20;
+    --page-text: #b4b4b4;
+    --page-heading: #eeeeee;
+    --surface: #111111;
+
+    --article-text: #e5e5e5;
+    --article-heading: #f5f5f5;
+    --article-meta: #b4b4b4;
+    --article-quote: #c4c4c4;
+    --article-marker: #b4b4b4;
+    --article-rule: #404040;
+    --article-rule-strong: #737373;
+    --article-soft: #262626;
+    --article-code-bg: #303030;
+    --article-code-block: #111214;
+    --article-code-text: #f0f0f0;
+    --article-link: #f5f5f5;
+    --article-link-hover: #d8b4fe;
+    --article-focus: #e9d5ff;
+    --article-selection: #4c1d95;
+    --article-mark-bg: #5b4b17;
+    --article-mark-text: #fff1bb;
+
+    --link-accent: #d8b4fe;
+    --link-accent-hover: #f3e8ff;
+    --link-quiet: #b8c7d9;
+    --link-quiet-hover: #f5f5f5;
+  }
+}
+
+/* base.css */
+/*
+ * 基础重置与全站文字规则。
+ * 这里只放跨页面共享的内容；布局和组件样式留在各自的 Astro 组件里。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  text-align: start;
+  text-autospace: normal;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+video {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+svg {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 站内共用链接：强调色、静音色和键盘焦点。 */
+.inline-link {
+  color: var(--link-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.inline-link:hover {
+  color: var(--link-accent-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+.inline-link:focus-visible,
+.quiet-link:focus-visible {
+  border-radius: 0.15rem;
+  outline: 2px solid var(--article-focus);
+  outline-offset: 3px;
+}
+
+.quiet-link {
+  color: var(--link-quiet);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.quiet-link:hover {
+  color: var(--link-quiet-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet-link {
+    transition: none;
+  }
+}
+
+/* article.css */
+/* 文章结构、正文排版与特殊内容块。 */
+
+/* 文章版心：中文按约 40 字/行，西文按 65ch；窄屏只受可用宽度约束。 */
+.article {
+  --article-bleed: 0rem;
+  inline-size: 100%;
+  max-inline-size: min(100%, 65ch);
+  margin-inline: auto;
+  color: var(--article-text);
+}
+
+.article:lang(zh) {
+  max-inline-size: min(100%, 40em);
+  max-inline-size: min(100%, 40ic);
+}
+
+.article-cover {
+  margin-block-end: 1.75rem;
+}
+
+.article-cover-image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.article-header {
+  margin-block-end: 2rem;
+}
+
+.article-title {
+  margin: 0 0 0.5em;
+  color: var(--article-heading);
+  font-size: clamp(1.5rem, 1.35rem + 0.55vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: normal;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.article-abstract {
+  margin: 0 0 1.25rem;
+  color: var(--article-text);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  margin: 0;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid var(--article-rule);
+  color: var(--article-meta);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.article-meta-gap {
+  inline-size: 0.75rem;
+}
+
+.article-body {
+  color: var(--article-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  text-align: start;
+  text-autospace: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-break: auto;
+  hyphens: manual;
+}
+
+.article-body > :first-child {
+  margin-block-start: 0;
+}
+
+.article-body > :last-child {
+  margin-block-end: 0;
+}
+
+/* 正文与段落 */
+.article-body p {
+  margin-block: 0 0.9em;
+  line-height: 1.75;
+}
+
+/* 章节层级：字越大，行高倍数越小；上距始终大于下距。 */
+.article-body h2,
+.article-body h3,
+.article-body h4,
+.article-body h5,
+.article-body h6 {
+  color: var(--article-heading);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-break: auto;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.article-body h2 {
+  margin-block: 1.9em 0.55em;
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  line-height: 1.35;
+}
+
+.article-body h3 {
+  margin-block: 1.75em 0.45em;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.article-body h4 {
+  margin-block: 1.5em 0.35em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.article-body h5,
+.article-body h6 {
+  margin-block: 1.35em 0.3em;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.article-body h6 {
+  color: var(--article-meta);
+}
+
+.article-body :is(h2, h3, h4, h5, h6) + :is(h3, h4, h5, h6) {
+  margin-block-start: 1em;
+}
+
+.article-body strong {
+  color: var(--article-heading);
+  font-weight: 700;
+}
+
+.article-body em {
+  font-style: italic;
+}
+
+.article-body a {
+  color: var(--article-link);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.article-body a:hover {
+  color: var(--article-link-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+.article-body a:focus-visible {
+  outline: 2px solid var(--article-focus);
+  outline-offset: 3px;
+  border-radius: 0.15rem;
+}
+
+.article-body a:has(> code) {
+  color: inherit;
+}
+
+/* 列表与引用 */
+.article-body ul,
+.article-body ol {
+  margin-block: 0 1.1em;
+  padding-inline-start: 1.5em;
+}
+
+.article-body ul {
+  list-style-type: disc;
+}
+
+.article-body ol {
+  list-style-type: decimal;
+}
+
+.article-body li {
+  margin-block: 0.35em;
+  padding-inline-start: 0.15em;
+  line-height: 1.75;
+}
+
+.article-body li::marker {
+  color: var(--article-marker);
+}
+
+.article-body li > ul,
+.article-body li > ol {
+  margin-block: 0.35em 0;
+}
+
+.article-body li > p {
+  margin-block: 0.35em;
+}
+
+.article-body li > p:first-child,
+.article-body li > :first-child {
+  margin-block-start: 0;
+}
+
+.article-body li > p:last-child,
+.article-body li > :last-child {
+  margin-block-end: 0;
+}
+
+/* GFM 任务清单：去掉列表圆点，保留原生只读复选框。 */
+.article-body ul.contains-task-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.article-body li.task-list-item {
+  margin-block: 0.4em;
+  padding-inline-start: 0;
+}
+
+.article-body li.task-list-item::marker {
+  content: '';
+}
+
+.article-body li.task-list-item > input[type='checkbox'] {
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0 0.45em 0 0;
+  vertical-align: -0.12em;
+  accent-color: var(--link-accent);
+  opacity: 1;
+}
+
+.article-body blockquote {
+  position: relative;
+  margin-block: 1.65em;
+  margin-inline: 0;
+  padding-block: 1rem;
+  padding-inline: 1.9rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--article-soft);
+  color: var(--article-quote);
+  font-style: normal;
+  line-height: 1.75;
+}
+
+.article-body blockquote::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.95rem;
+  inset-inline-start: 0.95rem;
+  border-inline-start: 1px dashed var(--article-rule-strong);
+}
+
+.article-body blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+.article-body blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.article-body hr {
+  block-size: 0;
+  margin-block: 2.2em;
+  border: 0;
+  border-block-start: 1px solid var(--article-rule);
+}
+
+/* 参考资料：在 Markdown 中使用“## 参考资料”加列表，浏览器脚本会补上站点图标。 */
+.article-body .article-reference-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.6em 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.article-body .article-reference-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-block: 0;
+  padding-inline-start: 0;
+  color: var(--article-meta);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.article-reference-icon {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.18em;
+  border-radius: 0.25rem;
+}
+
+.article-reference-icon--fallback {
+  border: 1px solid var(--article-rule);
+  background: var(--article-soft);
+  color: var(--article-meta);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.article-reference-icon.has-image {
+  border-color: transparent;
+  background: transparent;
+}
+
+.article-reference-icon.has-image .article-reference-fallback {
+  display: none;
+}
+
+.article-reference-icon-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+
+/* 图片与图注 */
+.article-body img,
+.article-body video {
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+}
+
+.article-body figure {
+  margin-block: 1.5em;
+}
+
+.article-body figcaption {
+  margin-block-start: 0.6em;
+  color: var(--article-meta);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.article-body p:has(> img:only-child) {
+  margin-block: 1.5em;
+  text-align: center;
+}
+
+/* 表格由脚本包进滚动容器；脚本不可用时仍保留块级滚动作为回退。 */
+.article-body table {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin-block: 1.5em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  color: var(--article-text);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-table-scroll {
+  max-inline-size: 100%;
+  margin-block: 1.5em;
+  overflow-x: auto;
+}
+
+.article-table-scroll:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--article-focus);
+  outline-offset: 3px;
+}
+
+.article-body .article-table-scroll > table {
+  display: table;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-block: 0;
+  overflow-x: visible;
+}
+
+.article-body th,
+.article-body td {
+  min-inline-size: 7.5rem;
+  padding: 0.65em 0.8em;
+  border: 1px solid var(--article-rule);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.article-body th[align='right'],
+.article-body td[align='right'] {
+  text-align: end;
+}
+
+.article-body th[align='center'],
+.article-body td[align='center'] {
+  text-align: center;
+}
+
+.article-body th {
+  color: var(--article-heading);
+  font-weight: 600;
+  background: var(--article-soft);
+}
+
+.article-body tbody tr:nth-child(even) {
+  background: var(--article-soft);
+}
+
+/* 行内代码不参与行高计算；代码块保留缩进并独立滚动。 */
+.article-body :not(pre) > code {
+  padding: 0.1em 0.32em;
+  border-radius: 0.25rem;
+  background: var(--article-code-bg);
+  color: var(--article-code-text);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.article-body kbd {
+  display: inline-block;
+  padding: 0.08em 0.42em;
+  border: 1px solid var(--article-rule);
+  border-block-end-width: 2px;
+  border-radius: 0.3rem;
+  background: var(--article-soft);
+  color: var(--article-heading);
+  font-family: var(--font-mono);
+  font-size: 0.8125em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.article-body mark {
+  padding: 0.03em 0.12em;
+  border-radius: 0.15em;
+  background: var(--article-mark-bg);
+  color: var(--article-mark-text);
+}
+
+/* 原生折叠内容：沿用克制的圆角分组，不默认展开。 */
+.article-body details {
+  margin-block: 1.5em;
+  padding: 0.85em 1em;
+  border: 1px solid var(--article-rule);
+  border-radius: 0.65rem;
+  background: var(--article-soft);
+}
+
+.article-body summary {
+  color: var(--article-heading);
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.article-body summary:hover {
+  color: var(--link-accent);
+}
+
+.article-body summary:focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid var(--article-focus);
+  outline-offset: 3px;
+}
+
+.article-body details[open] > summary {
+  margin-block-end: 0.65em;
+}
+
+.article-body details > p:last-child {
+  margin-block-end: 0;
+}
+
+.article-body pre {
+  margin-block: 1.5em;
+  padding: 1.125rem 1.25rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: var(--article-code-block);
+  color: var(--article-code-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 4;
+  hyphens: none;
+}
+
+.article-body pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.article ::selection {
+  background: var(--article-selection);
+}
+
+/*
+ * 非文字内容略微出血：
+ * 正文仍为约 40 字/行，封面、独立图片、图注图、代码块和表格向两侧各扩展，
+ * 在宽屏下对齐到外层的 720px 内容容器。窄屏保持文章可用宽度，不向外溢出。
+ */
+@media (min-width: 768px) {
+  .article {
+    --article-bleed: 2.5rem;
+  }
+
+  .article-cover,
+  .article-body pre,
+  .article-table-scroll,
+  .article-body figure,
+  .article-body > video,
+  .article-body > iframe,
+  .article-body p:has(> img:only-child) {
+    inline-size: calc(100% + var(--article-bleed) + var(--article-bleed));
+    margin-inline: calc(0rem - var(--article-bleed));
+  }
+
+  .article-table-scroll {
+    max-inline-size: none;
+  }
+}
+
+/* admin-preview.css */
+/* 仅在 Sveltia CMS 的文章预览 iframe 内生效。 */
+.preview-page {
+  min-block-size: 100vh;
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4rem);
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.preview-page .article-body:empty::after {
+  content: '正文预览会显示在这里';
+  color: var(--article-meta);
+}

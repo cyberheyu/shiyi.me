@@ -15,7 +15,7 @@ const { title, description, image } = Astro.props
 <BaseLayout title={title} description={description} image={image} type="article">
   <slot />
   <div class="article-return">
-    <a class="quiet-link article-back-link" href="/blog">
+    <a class="quiet-link article-back-link" href="/writing">
       <Icon name="back" size={24} />
       <span>目录</span>
     </a>
@@ -24,8 +24,10 @@ const { title, description, image } = Astro.props
 
 <style>
   .article-return {
-    inline-size: fit-content;
-    padding-block: 2.5rem;
+    max-inline-size: min(100%, 40em);
+    max-inline-size: min(100%, 40ic);
+    margin-inline: auto;
+    padding-block: 2.5rem 0;
   }
 
   .article-back-link {

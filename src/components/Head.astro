@@ -7,14 +7,14 @@ interface Props {
 }
 
 const {
-  title = '拾遗',
+  title = '是宜',
   description = '浮生若梦，拾遗几何。',
   image,
   type = 'website',
 } = Astro.props
 
 const site = Astro.site ?? new URL('https://shiyi.me')
-const pageTitle = title === '拾遗' ? title : `${title} · 拾遗`
+const pageTitle = title === '是宜' ? title : `${title} · 是宜`
 const canonicalURL = new URL(Astro.url.pathname, site).href
 const socialImage = image
   ? new URL(image, site).href

@@ -3,14 +3,18 @@ import Icon from './Icon.astro'
 ---
 
 <header class="site-header">
-  <a class="site-brand" href="/" aria-label="拾遗首页">
+  <a class="site-brand" href="/" aria-label="是宜首页">
     <img src="/yin-yang.png" alt="" width="40" height="40" />
   </a>
 
   <nav class="site-nav" aria-label="站点导航">
-    <a class="site-nav-link" href="/blog">
+    <a class="site-nav-link" href="/writing">
       <span class="site-nav-icon-mobile"><Icon name="document" /></span>
       <span class="site-nav-label">浮生六记</span>
+    </a>
+    <a class="site-nav-link" href="/notes">
+      <span class="site-nav-icon-mobile"><Icon name="pen" /></span>
+      <span class="site-nav-label">拾遗</span>
     </a>
     <a class="site-nav-link" href="/photos">
       <span class="site-nav-icon-mobile"><Icon name="image" /></span>
@@ -41,7 +45,7 @@ import Icon from './Icon.astro'
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: clamp(0.6rem, 3vw, 1.5rem);
   }
 
   .site-nav-link {

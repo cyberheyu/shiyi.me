@@ -1,8 +1,267 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import PageIntro from '../components/PageIntro.astro'
+import { getCollection } from 'astro:content'
+import photos from '../data/photos/photos.json'
+
+const posts = (await getCollection('blog', ({ data }) => data.isDraft !== true)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+)
+const notes = (await getCollection('shiyi', ({ data }) => data.isDraft !== true)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+)
+
+const latestPost = posts[0]
+const latestNote = notes[0]
+const latestPhoto = photos[0]
+const latestNoteText = latestNote
+  ? latestNote.data.title || (latestNote.body ?? '').replace(/\s+/g, ' ').trim()
+  : ''
 ---
 
 <BaseLayout>
-  <PageIntro title="拾遗" lead="浮生若梦，拾遗几何。" />
+  <div class="home">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero-copy">
+        <h1 id="home-title">是宜</h1>
+        <p class="home-tagline">浮生若梦，拾遗几何。</p>
+        <p class="home-intro">把认真写下的、偶然拾起的，和还想再看一眼的，都留在这里。</p>
+      </div>
+      <img
+        class="home-seal"
+        src="/home-stamp.svg"
+        alt=""
+        width="45"
+        height="45"
+        aria-hidden="true"
+      />
+    </section>
+
+    <section class="home-sections" aria-label="栏目导览">
+      <div class="home-portals">
+        <a class="home-portal" href="/writing/" aria-label="进入浮生六记">
+          <span class="home-portal-number" aria-hidden="true">01</span>
+          <h2>浮生六记</h2>
+          <p class="home-portal-desc">把日子与念头，认真写下来。</p>
+          <p class="home-portal-meta">{posts.length} 篇文章</p>
+          {latestPost && <p class="home-portal-preview">{latestPost.data.title}</p>}
+          <span class="home-portal-enter">
+            进入栏目 <span class="home-portal-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+
+        <a class="home-portal" href="/notes/" aria-label="进入拾遗">
+          <span class="home-portal-number" aria-hidden="true">02</span>
+          <h2>拾遗</h2>
+          <p class="home-portal-desc">读到、想到、舍不得丢掉的。</p>
+          <p class="home-portal-meta">{notes.length} 则短笺</p>
+          {latestNote && <p class="home-portal-preview">{latestNoteText}</p>}
+          <span class="home-portal-enter">
+            进入栏目 <span class="home-portal-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+
+        <a class="home-portal" href="/photos/" aria-label="进入相册">
+          <span class="home-portal-number" aria-hidden="true">03</span>
+          <h2>相册</h2>
+          <p class="home-portal-desc">摄影以寄情。</p>
+          <p class="home-portal-meta">{photos.length} 张照片</p>
+          {latestPhoto && <p class="home-portal-preview">{latestPhoto.name}</p>}
+          <span class="home-portal-enter">
+            进入栏目 <span class="home-portal-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .home {
+    padding-block: clamp(3.5rem, 7vw, 5.75rem) 0;
+  }
+
+  .home-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block-end: clamp(2.75rem, 6vw, 4.25rem);
+    border-block-end: 1px solid var(--article-rule);
+  }
+
+  .home-hero-copy {
+    flex: 0 1 28em;
+    min-inline-size: 0;
+    text-align: left;
+  }
+
+  .home-hero h1 {
+    margin: 0;
+    color: var(--article-heading);
+    font-size: clamp(2rem, 1.65rem + 0.75vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+  }
+
+  .home-tagline {
+    margin: 0.4em 0 0;
+    color: var(--article-text);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  .home-intro {
+    max-inline-size: 28em;
+    margin: 0.9rem 0 0;
+    color: var(--article-meta);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .home-seal {
+    display: block;
+    flex: none;
+    inline-size: 4.25rem;
+    block-size: 4.25rem;
+    object-fit: contain;
+    transform: rotate(2deg);
+  }
+
+  .home-sections {
+    padding-block-start: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .home-portals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+  }
+
+  .home-portal {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+    padding-block-start: 1.1rem;
+    border-block-start: 1px solid var(--article-rule);
+    border-radius: 0.15rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .home-portal-number {
+    color: var(--article-meta);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+
+  .home-portal h2 {
+    margin: 0.85rem 0 0;
+    color: var(--article-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.45;
+    transition: color 160ms ease;
+  }
+
+  .home-portal:hover h2 {
+    color: var(--link-quiet);
+  }
+
+  .home-portal:focus-visible {
+    border-radius: 0.15rem;
+    outline: 2px solid var(--article-focus);
+    outline-offset: 6px;
+  }
+
+  .home-portal-desc {
+    margin: 0.4rem 0 0;
+    color: var(--article-meta);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .home-portal-meta {
+    margin: 1.1rem 0 0;
+    color: var(--article-meta);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+  }
+
+  .home-portal-preview {
+    display: -webkit-box;
+    margin: 1rem 0 0;
+    overflow: hidden;
+    color: var(--article-text);
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .home-portal-enter {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    margin-block-start: auto;
+    padding-block-start: 1.5rem;
+    color: var(--link-quiet);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .home-portal-arrow {
+    display: inline-block;
+    margin-inline-start: 0.35em;
+    transition: transform 160ms ease;
+  }
+
+  .home-portal:hover .home-portal-arrow {
+    transform: translateX(0.2rem);
+  }
+
+  @media (max-width: 767px) {
+    .home {
+      padding-block-start: 2.75rem;
+    }
+
+    .home-hero {
+      display: block;
+      padding-block-end: 2.25rem;
+    }
+
+    .home-seal {
+      display: none;
+    }
+
+    .home-portals {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .home-portal {
+      padding-block: 1.35rem;
+    }
+
+    .home-portal:last-child {
+      border-block-end: 1px solid var(--article-rule);
+    }
+
+    .home-portal-preview {
+      max-inline-size: 36em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-portal h2,
+    .home-portal-arrow {
+      transition: none;
+    }
+  }
+</style>

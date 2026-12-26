@@ -1,0 +1,11 @@
+/* 仅在 Sveltia CMS 的文章预览 iframe 内生效。 */
+.preview-page {
+  min-block-size: 100vh;
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4rem);
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.preview-page .article-body:empty::after {
+  content: '正文预览会显示在这里';
+  color: var(--article-meta);
+}

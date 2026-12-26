@@ -40,7 +40,7 @@ coverImage: '/typography-test-cover.svg'
 
 同一段里可以组合多种行内格式：**重要结论**、*真正的强调*、***加粗并倾斜***、~~删除的内容~~、<mark>被标记的文字</mark>、<kbd>Ctrl</kbd> + <kbd>K</kbd>、H<sub>2</sub>O 与 E = mc<sup>2</sup>。这些样式不应互相打架，也不应把相邻两行的行距撑乱。
 
-行内链接应当始终有下划线：[W3C 中文排版需求](https://www.w3.org/TR/clreq/)；也可以使用引用式链接：[MDN 的 CSS 文档][mdn]；还可以跳转到站内的[博客目录](/blog)、[文章锚点](#代码块)，或者发邮件到 [hi@shiyi.me](mailto:hi@shiyi.me)。自动链接写作 <https://docs.astro.build/>。
+行内链接应当始终有下划线：[W3C 中文排版需求](https://www.w3.org/TR/clreq/)；也可以使用引用式链接：[MDN 的 CSS 文档][mdn]；还可以跳转到站内的[博客目录](/writing)、[文章锚点](#代码块)，或者发邮件到 [hi@shiyi.me](mailto:hi@shiyi.me)。自动链接写作 <https://docs.astro.build/>。
 
 [mdn]: https://developer.mozilla.org/en-US/docs/Web/CSS
 

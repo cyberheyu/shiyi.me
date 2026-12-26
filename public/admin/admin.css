@@ -1,0 +1,105 @@
+/*
+ * Sveltia CMS 编辑区的字体与局部排版。
+ * 只使用官方文档提供的稳定字段属性，不依赖会随版本变化的内部类名。
+ */
+
+:root {
+  --admin-font-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --admin-font-mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+}
+
+/* 标题输入框：使用接近文章页 H1 的尺度和呼吸感。 */
+[data-key-path='title'] input,
+[data-key-path='title'] textarea {
+  padding-block: 0.35rem;
+  font-family: var(--admin-font-sans);
+  font-size: clamp(1.4rem, 1.25rem + 0.55vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+/* 摘要更接近文章页导语的字号、行高和宽度。 */
+[data-key-path='abstract'] textarea {
+  font-family: var(--admin-font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+
+/* Markdown 正文编辑区：沿用网站的字体栈和中文阅读行高。 */
+[data-field-type='markdown'] {
+  font-family: var(--admin-font-sans);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+[data-field-type='markdown'] [contenteditable='true'],
+[data-field-type='markdown'] .cm-content,
+[data-field-type='markdown'] textarea {
+  font-family: var(--admin-font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: normal;
+  text-align: start;
+  text-autospace: normal;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] p {
+  margin-block: 0.75em;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] h1,
+[data-field-type='markdown'] [contenteditable='true'] h2,
+[data-field-type='markdown'] [contenteditable='true'] h3,
+[data-field-type='markdown'] [contenteditable='true'] h4 {
+  font-family: var(--admin-font-sans);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] h1 {
+  font-size: 1.75rem;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] h2 {
+  font-size: 1.375rem;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] h3 {
+  font-size: 1.125rem;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] h4 {
+  font-size: 1rem;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] blockquote {
+  margin-block: 1em;
+  padding-inline-start: 1em;
+  border-inline-start: 2px solid currentColor;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] code,
+[data-field-type='markdown'] .cm-content code {
+  font-family: var(--admin-font-mono);
+  font-size: 0.875em;
+  letter-spacing: 0;
+}
+
+[data-field-type='markdown'] [contenteditable='true'] pre,
+[data-field-type='markdown'] .cm-content pre {
+  font-family: var(--admin-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+  [data-key-path='title'] input,
+  [data-key-path='title'] textarea {
+    font-size: 1.35rem;
+  }
+}
