@@ -10,7 +10,7 @@ export async function GET(context) {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return rss({
     title: '是宜',
-    description: '浮生若梦，拾遗几何。',
+    description: '浮生若梦，宜写，宜拾，宜留。',
     site: context.site,
     items: blog.map((post) => ({
       link: `/writing/${post.id}/`,

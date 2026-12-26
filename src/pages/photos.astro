@@ -5,18 +5,39 @@ import Photo from '../components/Photo.astro'
 import photos from '../data/photos/photos.json'
 ---
 
-<BaseLayout title="相册" description="摄影以寄情。是宜的影像记录。">
-  <PageIntro title="相册" lead="摄影以寄情" />
+<BaseLayout title="定格" description="摄影以寄情。是宜的影像记录。" wide>
+  <PageIntro title="定格" lead="摄影以寄情。" />
   <div class="gallery">
     {
-      photos.map((photo) => (
+      photos.map((photo, index) => (
         <Photo
           photoUrl={photo.url}
           photoName={photo.name}
           photoWhere={photo.where}
+          photoWhen={photo.when}
           photoId={photo.id}
+          photoWidth={photo.width}
+          photoHeight={photo.height}
+          priority={index === 0}
         />
       ))
     }
   </div>
 </BaseLayout>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 3.5rem 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 767.98px) {
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+</style>

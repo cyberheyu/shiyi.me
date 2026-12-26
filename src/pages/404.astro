@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="页面未找到" description="此页已散佚，你访问的地址不存在。">
+  <section class="not-found" aria-labelledby="not-found-title">
+    <div class="not-found-main">
+      <div class="not-found-copy">
+        <p class="not-found-kicker">页面未找到</p>
+        <h1 id="not-found-title">此页已散佚</h1>
+        <p class="not-found-desc">
+          你访问的地址不存在，或许它被移到了别处，或者从未被写下。
+        </p>
+      </div>
+      <p class="not-found-number" aria-hidden="true">404</p>
+    </div>
+
+    <nav class="not-found-nav" aria-label="继续浏览">
+      <a href="/">回到首页 <span class="not-found-arrow" aria-hidden="true">→</span></a>
+      <a href="/writing/">落笔</a>
+      <a href="/notes/">拾遗</a>
+      <a href="/photos/">定格</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block-start: clamp(4rem, 10vw, 7rem);
+  }
+
+  .not-found-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block-end: clamp(2.5rem, 6vw, 4rem);
+    border-block-end: 1px solid var(--article-rule);
+  }
+
+  .not-found-copy {
+    min-inline-size: 0;
+  }
+
+  .not-found-kicker {
+    margin: 0;
+    color: var(--article-meta);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    letter-spacing: 0.18em;
+  }
+
+  .not-found h1 {
+    margin: 0.55em 0 0;
+    color: var(--article-heading);
+    font-size: clamp(1.5rem, 1.35rem + 0.55vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: normal;
+  }
+
+  .not-found-desc {
+    max-inline-size: 29em;
+    margin: 1rem 0 0;
+    color: var(--article-text);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .not-found-number {
+    flex: none;
+    margin: 0;
+    color: var(--article-rule-strong);
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 3rem + 4vw, 7rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .not-found-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    padding-block-start: 1.5rem;
+  }
+
+  .not-found-nav a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.15rem;
+    color: var(--link-quiet);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .not-found-nav a:hover {
+    color: var(--link-quiet-hover);
+  }
+
+  .not-found-nav a:focus-visible {
+    outline: 2px solid var(--article-focus);
+    outline-offset: 4px;
+  }
+
+  .not-found-arrow {
+    display: inline-block;
+    margin-inline-start: 0.35em;
+    transition: transform 160ms ease;
+  }
+
+  .not-found-nav a:hover .not-found-arrow {
+    transform: translateX(0.2rem);
+  }
+
+  @media (max-width: 479.98px) {
+    .not-found-main {
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .not-found-number {
+      font-size: 3.25rem;
+      line-height: 1;
+    }
+
+    .not-found-desc {
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .not-found-nav a,
+    .not-found-arrow {
+      transition: none;
+    }
+  }
+</style>

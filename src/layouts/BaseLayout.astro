@@ -9,9 +9,10 @@ interface Props {
   description?: string
   image?: string
   type?: 'website' | 'article'
+  wide?: boolean
 }
 
-const { title, description, image, type } = Astro.props
+const { title, description, image, type, wide = false } = Astro.props
 ---
 
 <!doctype html>
@@ -19,7 +20,7 @@ const { title, description, image, type } = Astro.props
   <Head title={title} description={description} image={image} type={type} />
   <body>
     <SiteHeader />
-    <main class="site-frame">
+    <main class:list={['site-frame', { 'site-frame--wide': wide }]}>
       <slot />
     </main>
   </body>
@@ -31,5 +32,9 @@ const { title, description, image, type } = Astro.props
     margin-inline: auto;
     padding-inline: 1.5rem;
     padding-block-end: clamp(4rem, 9vw, 6rem);
+  }
+
+  .site-frame--wide {
+    max-inline-size: 64rem;
   }
 </style>

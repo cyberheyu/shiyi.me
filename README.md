@@ -13,11 +13,11 @@
 | 栏目 | 地址 | 内容 |
 |---|---|---|
 | 首页 | `/` | 品牌、栏目导览与各栏最新一则 |
-| 浮生六记 | `/writing/` | 长文章；详情为 `/writing/<文件名>/` |
+| 落笔 | `/writing/` | 长文章；详情为 `/writing/<文件名>/` |
 | 拾遗 | `/notes/` | 短记、摘录与链接，无详情页 |
-| 相册 | `/photos/` | 摄影 |
+| 定格 | `/photos/` | 摄影 |
 
-旧地址 `/blog/`、`/blog/<文件名>/` 与 `/shiyi/` 会生成带 `noindex` 和 canonical 的静态跳转页，分别指向 `/writing/`、`/writing/<文件名>/` 与 `/notes/`。`/shiyi/` 不再作为栏目地址，避免与域名同音造成混淆。`public/_redirects` 还为 Cloudflare Pages / Netlify 提供 HTTP 301 规则。
+旧的 `/blog/`、`/blog/<文件名>/` 与 `/shiyi/` 不再保留跳转入口或托管重定向规则。公开栏目只使用 `/writing/`、`/notes/` 和 `/photos/`。
 
 ## 本地开发
 
@@ -58,10 +58,10 @@ src/
 ├─ lib/               日期等纯函数
 ├─ scripts/           目录高亮、文章表格与参考资料增强
 ├─ styles/            tokens / base / article 三层全局样式
-├─ pages/             首页、文章、列表、拾遗、相册、RSS
+├─ pages/             首页、文章、列表、拾遗、定格、RSS
 ├─ data/blog/         Markdown 文章
 ├─ data/shiyi/        拾遗：短记、摘录与链接
-├─ data/photos/       相册数据
+├─ data/photos/       定格照片数据
 └─ content.config.ts  Astro 内容集合 Zod schema
 
 public/
@@ -103,6 +103,8 @@ coverImage: ''
 
 字段规则由 `src/content.config.ts` 校验。草稿不会出现在文章列表与 RSS 中；生产构建也不会为草稿生成页面。开发模式下仍可通过 `/writing/<文件名>/` 预览草稿。
 
+文章列表按年份分组，每条只显示月日（如 `12.26`），完整日期仍保留在 `<time datetime>` 和文章页中。
+
 参考资料使用二级标题 `## 参考资料` 加列表，页面会自动补上站点图标并弱化作者/来源文字。
 
 ## 写拾遗
@@ -125,6 +127,10 @@ source: 苏轼《临江仙·送钱穆父》
 ```
 
 链接类型还需要 `title` 和 `url`。字段规则由 `src/content.config.ts` 校验。拾遗没有详情页，草稿不会出现在 `/notes/`；文章 RSS 仍只包含长文章。
+
+## 定格
+
+照片数据在 `src/data/photos/photos.json`，每条包含 `id`、`name`、`where`、`when`、`url` 以及原图的 `width`、`height`。尺寸既用于预留图片比例、避免加载跳动，也用于宽幅排版：横图占 8 列、竖图占 4 列、方图占 6 列；768px 以下改为单列。定格页使用 `64rem` 的宽版心，图注显示作品名、地点与日期。
 
 ## 网页 / 手机写作：Sveltia CMS
 

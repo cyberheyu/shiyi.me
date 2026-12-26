@@ -1,36 +1,55 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PageIntro from '../../components/PageIntro.astro'
-import { formatPostDate } from '../../lib/dates'
+import { formatMonthDay } from '../../lib/dates'
 import { getCollection } from 'astro:content'
 
 const posts = (await getCollection('blog', ({ data }) => data.isDraft !== true)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 )
+
+const yearGroups = posts.reduce<{ year: string; posts: typeof posts }[]>((groups, post) => {
+  const year = String(post.data.date.getUTCFullYear())
+  const current = groups.at(-1)
+  if (current?.year === year) {
+    current.posts.push(post)
+  } else {
+    groups.push({ year, posts: [post] })
+  }
+  return groups
+}, [])
 ---
 
-<BaseLayout
-  title="浮生六记"
-  description="闲情记趣 · 坎坷记愁 · 浪游记快 · 工作记历 · 闺房记乐 · 养生记道"
->
+<BaseLayout title="落笔" description="把日子与念头，认真写下来。">
   <div class="archive-column">
-    <PageIntro
-      title="浮生六记"
-      lead="闲情记趣 · 坎坷记愁 · 浪游记快 · 工作记历 · 闺房记乐 · 养生记道"
-    />
+    <PageIntro title="落笔" lead="把日子与念头，认真写下来。" />
 
-    <ul class="post-list">
+    <div class="year-groups">
       {
-        posts.map((post) => (
-          <li>
-            <a class="post-list-link" href={`/writing/${post.id}`}>
-              <span>{post.data.title}</span>
-              <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
-            </a>
-          </li>
+        yearGroups.map((group) => (
+          <section class="year-group" aria-labelledby={`archive-year-${group.year}`}>
+            <h2 class="year-heading" id={`archive-year-${group.year}`}>
+              {group.year}
+            </h2>
+
+            <ol class="post-list">
+              {group.posts.map((post) => (
+                <li class="post-item">
+                  <div class="post-meta">
+                    <time datetime={post.data.date.toISOString()}>
+                      {formatMonthDay(post.data.date)}
+                    </time>
+                  </div>
+                  <a class="post-list-link" href={`/writing/${post.id}`}>
+                    {post.data.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
         ))
       }
-    </ul>
+    </div>
   </div>
 </BaseLayout>
 
@@ -40,23 +59,61 @@ const posts = (await getCollection('blog', ({ data }) => data.isDraft !== true))
     margin-inline: auto;
   }
 
+  .year-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+  }
+
+  .year-heading {
+    margin: 0;
+    color: var(--article-meta);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.07em;
+    font-variant-numeric: tabular-nums;
+  }
+
   .post-list {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    max-inline-size: 65ch;
-    margin: 0;
+    gap: 1.35rem;
+    margin: 1.15rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .post-list-link {
+  .post-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    align-items: start;
+  }
+
+  .post-meta {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    color: var(--article-meta);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-meta time {
+    white-space: nowrap;
+  }
+
+  .post-list-link {
+    display: inline-block;
+    justify-self: start;
     border-radius: 0.15rem;
     color: var(--article-link);
     font-family: var(--font-sans);
+    font-size: 1rem;
     font-weight: 400;
     line-height: 1.75;
     letter-spacing: normal;
@@ -68,24 +125,21 @@ const posts = (await getCollection('blog', ({ data }) => data.isDraft !== true))
   }
 
   .post-list-link:focus-visible {
-    border-radius: 0.15rem;
     outline: 2px solid var(--article-focus);
     outline-offset: 3px;
   }
 
-  .post-list time {
-    color: var(--article-meta);
-    font-size: 0.875rem;
-    font-weight: 400;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-
   @media (min-width: 768px) {
-    .post-list-link {
-      flex-direction: row;
-      align-items: flex-end;
-      gap: 0.5rem;
+    .post-item {
+      grid-template-columns: 5.25rem minmax(0, 1fr);
+      column-gap: 1.4rem;
+    }
+
+    .post-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding-block-start: 0.15rem;
     }
   }
 </style>

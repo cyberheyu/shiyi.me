@@ -7,32 +7,19 @@
   if (!CMS || !window.html) return
 
   const html = window.html
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ]
+  const pad = (value) => String(value).padStart(2, '0')
 
   const formatDate = (value) => {
     if (!value) return ''
 
     const text = String(value)
-    const plainDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
-    if (plainDate)
-      return `${months[Number(plainDate[2]) - 1]} ${plainDate[3]} ${plainDate[1]}`
+    const plainDate = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(text)
+    if (plainDate) return `${plainDate[1]}.${plainDate[2]}.${plainDate[3]}`
 
     const date = value instanceof Date ? value : new Date(value)
-    if (Number.isNaN(date.getTime())) return text.slice(0, 10)
-    return `${months[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')} ${date.getFullYear()}`
+    if (Number.isNaN(date.getTime()))
+      return text.slice(0, 10).replaceAll('-', '.')
+    return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`
   }
 
   const MarkdownBody = ({ body }) => {

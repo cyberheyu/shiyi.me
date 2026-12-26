@@ -23,7 +23,7 @@ const latestNoteText = latestNote
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-copy">
         <h1 id="home-title">是宜</h1>
-        <p class="home-tagline">浮生若梦，拾遗几何。</p>
+        <p class="home-tagline">浮生若梦，宜写，宜拾，宜留。</p>
         <p class="home-intro">把认真写下的、偶然拾起的，和还想再看一眼的，都留在这里。</p>
       </div>
       <img
@@ -38,9 +38,9 @@ const latestNoteText = latestNote
 
     <section class="home-sections" aria-label="栏目导览">
       <div class="home-portals">
-        <a class="home-portal" href="/writing/" aria-label="进入浮生六记">
+        <a class="home-portal" href="/writing/" aria-label="进入落笔">
           <span class="home-portal-number" aria-hidden="true">01</span>
-          <h2>浮生六记</h2>
+          <h2>落笔</h2>
           <p class="home-portal-desc">把日子与念头，认真写下来。</p>
           <p class="home-portal-meta">{posts.length} 篇文章</p>
           {latestPost && <p class="home-portal-preview">{latestPost.data.title}</p>}
@@ -60,9 +60,9 @@ const latestNoteText = latestNote
           </span>
         </a>
 
-        <a class="home-portal" href="/photos/" aria-label="进入相册">
+        <a class="home-portal" href="/photos/" aria-label="进入定格">
           <span class="home-portal-number" aria-hidden="true">03</span>
-          <h2>相册</h2>
+          <h2>定格</h2>
           <p class="home-portal-desc">摄影以寄情。</p>
           <p class="home-portal-meta">{photos.length} 张照片</p>
           {latestPhoto && <p class="home-portal-preview">{latestPhoto.name}</p>}

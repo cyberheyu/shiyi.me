@@ -1,58 +1,113 @@
 ---
+import { formatPostDate } from '../lib/dates'
+
 interface Props {
   photoUrl: string
   photoName: string
   photoWhere: string
+  photoWhen: string
   photoId: number
+  photoWidth: number
+  photoHeight: number
+  priority?: boolean
 }
 
-const { photoUrl, photoName, photoWhere, photoId } = Astro.props
+const {
+  photoUrl,
+  photoName,
+  photoWhere,
+  photoWhen,
+  photoId,
+  photoWidth,
+  photoHeight,
+  priority = false,
+} = Astro.props
+
+const ratio = photoWidth / photoHeight
+const shapeClass = ratio >= 1.25 ? 'wide' : ratio <= 0.85 ? 'tall' : 'square'
+const displayDate = formatPostDate(new Date(`${photoWhen}T00:00:00`))
 ---
 
-<figure id={String(photoId)} class="photo-card">
-  <img src={photoUrl} alt={photoName} loading="lazy" />
-  <figcaption>
-    <p class="photo-where">{photoWhere}</p>
+<figure id={String(photoId)} class:list={['photo-card', `photo-card--${shapeClass}`]}>
+  <img
+    class="photo-image"
+    src={photoUrl}
+    alt={photoName}
+    width={photoWidth}
+    height={photoHeight}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+  <figcaption class="photo-caption">
     <p class="photo-name">{photoName}</p>
+    <p class="photo-meta">
+      <span>{photoWhere}</span>
+      <span class="photo-meta-sep" aria-hidden="true">·</span>
+      <time datetime={photoWhen}>{displayDate}</time>
+    </p>
   </figcaption>
 </figure>
 
 <style>
   .photo-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 0 1.25rem;
-    padding: 1.25rem;
-    border-radius: 0.5rem;
-    background: var(--surface);
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    margin: 0;
   }
 
-  .photo-card img {
+  .photo-image {
+    display: block;
     inline-size: 100%;
     block-size: auto;
+    border-radius: 0.75rem;
+    background: var(--article-soft);
   }
 
-  .photo-card figcaption {
+  .photo-caption {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    inline-size: 100%;
+    align-items: flex-start;
+    padding-block-start: 1rem;
   }
 
-  .photo-where {
-    margin-block-start: 1.25rem;
+  .photo-name {
+    color: var(--article-heading);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .photo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    margin: 0.35rem 0 0;
     color: var(--article-meta);
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.55;
   }
 
-  .photo-name {
-    margin-block-start: 0.5rem;
-    color: var(--article-heading);
-    font-size: 1.125rem;
-    font-weight: 400;
-    line-height: 1.65;
+  .photo-meta-sep {
+    color: var(--article-rule-strong);
+  }
+
+  .photo-meta time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .photo-card--wide {
+      grid-column: span 8;
+    }
+
+    .photo-card--tall {
+      grid-column: span 4;
+    }
+
+    .photo-card--square {
+      grid-column: span 6;
+    }
   }
 </style>
