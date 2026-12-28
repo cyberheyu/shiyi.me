@@ -2,7 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageIntro from '../components/PageIntro.astro'
 import Photo from '../components/Photo.astro'
-import photos from '../data/photos/photos.json'
+import photosData from '../data/photos/photos.json'
+import { normalizePhotos } from '../lib/photos'
+
+const photos = normalizePhotos(photosData.photos)
 ---
 
 <BaseLayout title="定格" description="摄影以寄情。是宜的影像记录。" wide>
@@ -15,7 +18,7 @@ import photos from '../data/photos/photos.json'
           photoName={photo.name}
           photoWhere={photo.where}
           photoWhen={photo.when}
-          photoId={photo.id}
+          photoShape={photo.shape}
           photoWidth={photo.width}
           photoHeight={photo.height}
           priority={index === 0}

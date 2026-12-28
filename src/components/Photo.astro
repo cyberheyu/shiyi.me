@@ -1,14 +1,15 @@
 ---
 import { formatPostDate } from '../lib/dates'
+import type { PhotoShape } from '../lib/photos'
 
 interface Props {
   photoUrl: string
   photoName: string
   photoWhere: string
-  photoWhen: string
-  photoId: number
-  photoWidth: number
-  photoHeight: number
+  photoWhen?: string
+  photoShape?: PhotoShape
+  photoWidth?: number
+  photoHeight?: number
   priority?: boolean
 }
 
@@ -16,19 +17,19 @@ const {
   photoUrl,
   photoName,
   photoWhere,
-  photoWhen,
-  photoId,
+  photoWhen = '',
+  photoShape = 'wide',
   photoWidth,
   photoHeight,
   priority = false,
 } = Astro.props
 
-const ratio = photoWidth / photoHeight
-const shapeClass = ratio >= 1.25 ? 'wide' : ratio <= 0.85 ? 'tall' : 'square'
-const displayDate = formatPostDate(new Date(`${photoWhen}T00:00:00`))
+const parsedDate = photoWhen ? new Date(`${photoWhen}T00:00:00`) : null
+const displayDate =
+  parsedDate && !Number.isNaN(parsedDate.getTime()) ? formatPostDate(parsedDate) : ''
 ---
 
-<figure id={String(photoId)} class:list={['photo-card', `photo-card--${shapeClass}`]}>
+<figure class:list={['photo-card', `photo-card--${photoShape}`]}>
   <img
     class="photo-image"
     src={photoUrl}
@@ -40,11 +41,19 @@ const displayDate = formatPostDate(new Date(`${photoWhen}T00:00:00`))
   />
   <figcaption class="photo-caption">
     <p class="photo-name">{photoName}</p>
-    <p class="photo-meta">
-      <span>{photoWhere}</span>
-      <span class="photo-meta-sep" aria-hidden="true">·</span>
-      <time datetime={photoWhen}>{displayDate}</time>
-    </p>
+    {
+      (photoWhere || displayDate) && (
+        <p class="photo-meta">
+          {photoWhere && <span>{photoWhere}</span>}
+          {photoWhere && displayDate && (
+            <span class="photo-meta-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          {displayDate && <time datetime={photoWhen}>{displayDate}</time>}
+        </p>
+      )
+    }
   </figcaption>
 </figure>
 

@@ -166,3 +166,71 @@ collections:
         widget: markdown
         required: false
         hint: 短记写正文；摘录写引用原文；链接可以写一句推荐理由。
+
+  - name: photos
+    label: 定格
+    files:
+      - name: gallery
+        label: 照片与图注
+        file: src/data/photos/photos.json
+        fields:
+          - label: 照片列表
+            name: photos
+            widget: list
+            label_singular: 照片
+            summary: '{{fields.name}}'
+            hint: 列表顺序就是定格页面的显示顺序；可拖动调整。
+            fields:
+              - label: 照片
+                name: url
+                widget: image
+                required: true
+                choose_url: true
+                hint: 可以直接上传新照片，也可以保留已有的 https:// 图片地址。
+
+              - label: 名称
+                name: name
+                widget: string
+                required: true
+                hint: 显示在照片下方，也作为图片的替代文本。
+
+              - label: 构图
+                name: shape
+                widget: select
+                required: true
+                default: wide
+                options:
+                  - label: 横图（宽版，占 8 列）
+                    value: wide
+                  - label: 竖图（窄版，占 4 列）
+                    value: tall
+                  - label: 方图（半宽，占 6 列）
+                    value: square
+                hint: 决定桌面端画廊中的占位宽度；手机端统一为单列。
+
+              - label: 拍摄地点
+                name: where
+                widget: string
+                required: false
+                hint: 例如：广东省广州市。
+
+              - label: 拍摄日期
+                name: when
+                widget: datetime
+                type: date
+                required: false
+                hint: 留空时图注只显示地点。
+
+              - label: 原图宽度
+                name: width
+                widget: number
+                value_type: int
+                required: false
+                hint: 可选，单位为像素。填写宽高可以让图片加载前预留比例，减少版面跳动。
+
+              - label: 原图高度
+                name: height
+                widget: number
+                value_type: int
+                required: false
+                hint: 可选，单位为像素，与宽度一起填写。

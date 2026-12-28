@@ -3,17 +3,53 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro'
 import ArticleToc from '../../components/ArticleToc.astro'
 import Icon from '../../components/Icon.astro'
 import { formatPostDate } from '../../lib/dates'
+import { sortByDateDesc, type BlogEntry } from '../../lib/writing'
 import { getCollection, render } from 'astro:content'
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.isDraft)
-  return posts.map((post) => ({
-    params: { id: post.id },
-    props: { post },
-  }))
+interface PagerEntry {
+  title: string
+  href: string
 }
 
-const { post } = Astro.props
+interface Props {
+  post: BlogEntry
+  previous: PagerEntry | null
+  next: PagerEntry | null
+}
+
+export async function getStaticPaths() {
+  const allPosts = sortByDateDesc(
+    await getCollection(
+      'blog',
+      ({ data }) => import.meta.env.DEV || !data.isDraft,
+    ),
+  )
+  const listedPosts = allPosts.filter((post) => !post.data.isDraft)
+
+  return allPosts.map((post) => {
+    const index = listedPosts.findIndex((entry) => entry.id === post.id)
+    const newer = index > 0 ? listedPosts[index - 1] : null
+    const older = index >= 0 ? listedPosts[index + 1] : null
+
+    return {
+      params: { id: post.id },
+      props: {
+        post,
+        // 顺序跟随落笔列表：上一篇是更靠上的新文章，下一篇是更靠下的旧文章。
+        previous: newer && {
+          title: newer.data.title,
+          href: `/writing/${newer.id}`,
+        },
+        next: older && {
+          title: older.data.title,
+          href: `/writing/${older.id}`,
+        },
+      },
+    }
+  })
+}
+
+const { post, previous, next } = Astro.props as Props
 const { Content, headings } = await render(post)
 const description = post.data.abstract || post.data.title
 ---
@@ -43,6 +79,32 @@ const description = post.data.abstract || post.data.title
     <div class="article-body">
       <Content />
     </div>
+    {
+      (previous || next) && (
+        <nav class="article-pager" aria-label="文章导航">
+          {previous && (
+            <a
+              class="article-pager__link article-pager__link--previous"
+              href={previous.href}
+              rel="prev"
+            >
+              <span class="article-pager__label">上一篇</span>
+              <span class="article-pager__title">{previous.title}</span>
+            </a>
+          )}
+          {next && (
+            <a
+              class="article-pager__link article-pager__link--next"
+              href={next.href}
+              rel="next"
+            >
+              <span class="article-pager__label">下一篇</span>
+              <span class="article-pager__title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
   </article>
   <ArticleToc headings={headings} />
 </ArticleLayout>

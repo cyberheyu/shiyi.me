@@ -2,6 +2,30 @@ import { expect, test } from '@playwright/test'
 
 const specimen = '/writing/typography-test/'
 
+const writingOrder = [
+  'astro-refactor',
+  'typography-test',
+  '2026-2-1',
+  'yi-guan-wu-si',
+  'jiu-gui-huan-xiang',
+  'jia-chen-jie-yu',
+  'follow-ding',
+  'type055',
+  'chun-fen',
+  'isandav',
+  'jing-zhe',
+  'yu-shui',
+  'yuan-xiao-jie',
+  'li-chun',
+  'da-han',
+  'grideaweb',
+  'xiao-han',
+  'he-tang',
+  'huo-guo',
+  'dong-zhi',
+  'morocco',
+]
+
 test('首页展示品牌、三个栏目入口与最新内容', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('是宜')
@@ -36,8 +60,8 @@ test('首页展示品牌、三个栏目入口与最新内容', async ({ page }) 
   ).toEqual(['/writing/', '/notes/', '/photos/'])
   await expect(portals.nth(0)).toContainText('21 篇文章')
   await expect(portals.nth(0)).toContainText('给拾遗换一副骨架')
-  await expect(portals.nth(1)).toContainText('12 则短笺')
-  await expect(portals.nth(1)).toContainText('把网站从“展示的地方”改成')
+  await expect(portals.nth(1)).toContainText('13 则短笺')
+  await expect(portals.nth(1)).toContainText('尽我所能，也敬我不能。')
   await expect(portals.nth(2)).toContainText('2 张照片')
   await expect(portals.nth(2)).toContainText('心中的白月光')
 
@@ -78,7 +102,7 @@ test('首页与各栏目内容以页面中轴居中', async ({ page }) => {
   await checkAxis('/writing/astro-refactor/', ['.article', '.article-return'])
 })
 
-test('落笔列表与测试文章可见', async ({ page }) => {
+test('落笔列表以年份水印分组并显示日期与阅读时长', async ({ page }) => {
   await page.goto('/writing/')
   await expect(page).toHaveTitle('落笔 · 是宜')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('落笔')
@@ -86,7 +110,16 @@ test('落笔列表与测试文章可见', async ({ page }) => {
     '把日子与念头，认真写下来。',
   )
   await expect(page.locator('.year-group')).toHaveCount(7)
-  await expect(page.locator('.year-heading')).toHaveText([
+  await expect(page.locator('.year-group h2')).toHaveText([
+    '2026 年',
+    '2025 年',
+    '2024 年',
+    '2023 年',
+    '2022 年',
+    '2021 年',
+    '2018 年',
+  ])
+  await expect(page.locator('.year-group__watermark')).toHaveText([
     '2026',
     '2025',
     '2024',
@@ -96,77 +129,81 @@ test('落笔列表与测试文章可见', async ({ page }) => {
     '2018',
   ])
   await expect(page.locator('.year-count')).toHaveCount(0)
-  await expect(page.locator('.year-heading').first()).toHaveCSS(
-    'font-size',
-    '14px',
+  await expect(page.locator('.year-heading')).toHaveCount(0)
+  await expect(page.locator('.year-group__watermark').first()).toHaveCSS(
+    'opacity',
+    '0.1',
   )
-  await expect(page.locator('.year-heading').first()).toHaveCSS(
+  await expect(page.locator('.year-group__watermark').first()).toHaveCSS(
     'color',
-    'rgb(100, 100, 100)',
+    'rgba(0, 0, 0, 0)',
   )
-  await expect(page.locator('.year-heading').first()).toHaveCSS(
-    'border-bottom-style',
-    'none',
+  await expect(page.locator('.year-group__watermark').first()).toHaveCSS(
+    'font-weight',
+    '700',
   )
-  const yearType = await page
-    .locator('.year-heading')
-    .first()
-    .evaluate((element) => {
-      const style = getComputedStyle(element)
-      return {
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        lineHeight: style.lineHeight,
-        letterSpacing: style.letterSpacing,
-        color: style.color,
-      }
-    })
-  const listDateType = await page
-    .locator('.post-meta time')
-    .first()
-    .evaluate((element) => {
-      const style = getComputedStyle(element)
-      return {
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        lineHeight: style.lineHeight,
-        letterSpacing: style.letterSpacing,
-        color: style.color,
-      }
-    })
-  expect({ ...yearType, letterSpacing: listDateType.letterSpacing }).toEqual(
-    listDateType,
-  )
-  expect(yearType.letterSpacing).toBe('0.98px')
-  const textWidths = await page.evaluate(() => {
-    const width = (selector: string) => {
-      const element = document.querySelector(selector)
-      if (!element) throw new Error(`Missing ${selector}`)
-      const range = document.createRange()
-      range.selectNodeContents(element)
-      return range.getBoundingClientRect().width
-    }
-    return { year: width('.year-heading'), date: width('.post-meta time') }
-  })
-  expect(Math.abs(textWidths.year - textWidths.date)).toBeLessThanOrEqual(0.25)
   await expect(page.locator('.post-item')).toHaveCount(21)
+  await expect(page.locator('.post-item__title')).toHaveCount(21)
   await expect(page.locator('.rare-earth-badge, .article-series')).toHaveCount(
     0,
   )
-  await expect(page.locator('.post-list-link')).toHaveCount(21)
-  await expect(page.locator('.post-list-link').first()).toContainText(
+  await expect(page.locator('.post-item__title').first()).toContainText(
     '给拾遗换一副骨架',
   )
-  await expect(page.locator('.post-list-link').first()).toHaveCSS(
-    'text-decoration-line',
-    'none',
+  await expect(page.locator('.post-item__title').first()).toHaveCSS(
+    'font-size',
+    '18px',
   )
-  await expect(page.locator('.post-list-link').first()).toHaveAttribute(
+  await expect(page.locator('.post-item__title').first()).toHaveCSS(
+    'font-weight',
+    '400',
+  )
+  await expect(page.locator('.post-item').first()).toHaveAttribute(
     'href',
     '/writing/astro-refactor',
   )
+  await expect(page.locator('.post-item__meta').first()).toHaveText(
+    /12\.26\s*·\s*约 \d+ 分钟/,
+  )
+  for (const text of await page.locator('.post-item__meta').allTextContents()) {
+    expect(text).toMatch(/^\d{2}\.\d{2}\s*·\s*约 \d+ 分钟$/)
+  }
+})
+
+test('年份水印保持在版心内并与首条文章轻微重叠', async ({ page }) => {
+  await page.goto('/writing/')
+
+  const measure = () =>
+    page.evaluate(() => {
+      const find = (selector: string) => {
+        const element = document.querySelector<HTMLElement>(selector)
+        if (!element) throw new Error(`缺少列表元素：${selector}`)
+        return element
+      }
+      const column = find('.archive-column')
+      const watermark = find('.year-group__watermark')
+      const columnRect = column.getBoundingClientRect()
+      const watermarkRect = watermark.getBoundingClientRect()
+      const titleRect = find('.post-item__title').getBoundingClientRect()
+      return {
+        columnLeft: columnRect.left,
+        columnRight: columnRect.right,
+        watermarkLeft: watermarkRect.left,
+        watermarkRight: watermarkRect.right,
+        watermarkTop: watermarkRect.top,
+        watermarkBottom: watermarkRect.bottom,
+        titleTop: titleRect.top,
+      }
+    })
+
+  for (const width of [null, 320]) {
+    if (width) await page.setViewportSize({ width, height: 700 })
+    const layout = await measure()
+    expect(layout.watermarkLeft).toBeGreaterThanOrEqual(layout.columnLeft - 0.5)
+    expect(layout.watermarkRight).toBeLessThanOrEqual(layout.columnRight + 0.5)
+    expect(layout.titleTop).toBeLessThan(layout.watermarkBottom - 8)
+    expect(layout.titleTop).toBeGreaterThan(layout.watermarkTop)
+  }
 })
 
 test('非文章页沿用文章的字体角色', async ({ page }) => {
@@ -188,19 +225,23 @@ test('非文章页沿用文章的字体角色', async ({ page }) => {
     return {
       title: read('.page-intro h1'),
       lead: read('.page-intro p'),
-      item: read('.post-list-link'),
+      item: read('.post-item__title'),
       date: read('.post-list time'),
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
     }
   })
-  await expect(page.locator('.post-list-link').first()).toHaveCSS(
+  await expect(page.locator('.post-item__title').first()).toHaveCSS(
     'font-weight',
     '400',
   )
-  await page.locator('.post-list-link').first().hover()
-  await expect(page.locator('.post-list-link').first()).toHaveCSS(
+  await page.locator('.post-item__title').first().hover()
+  await expect(page.locator('.post-item__title').first()).toHaveCSS(
     'color',
     'rgb(75, 95, 114)',
+  )
+  await expect(page.locator('.post-item__title').first()).toHaveCSS(
+    'text-decoration-line',
+    'underline',
   )
 
   await page.goto(specimen)
@@ -229,8 +270,6 @@ test('非文章页沿用文章的字体角色', async ({ page }) => {
   expect(pageIntro.title).toEqual(articleType.title)
   expect(pageIntro.lead).toEqual(articleType.lead)
   expect(pageIntro.item.fontFamily).toBe(articleType.body.fontFamily)
-  expect(pageIntro.item.fontSize).toBe(articleType.body.fontSize)
-  expect(pageIntro.item.lineHeight).toBe(articleType.body.lineHeight)
   expect(pageIntro.date.fontSize).toBe(articleType.meta.fontSize)
   expect(pageIntro.date.lineHeight).toBe(articleType.meta.lineHeight)
   expect(pageIntro.bodyLineHeight).toBe('28px')
@@ -339,7 +378,7 @@ test('可见日期统一使用点分格式并保留标准 datetime', async ({ pa
 
   await page.goto('/notes/')
   await expect(page.locator('.shiyi-meta time').first()).toHaveText(
-    '2026.12.26',
+    '2026.12.28',
   )
   for (const text of await page.locator('.shiyi-meta time').allTextContents()) {
     expect(text).toMatch(dottedDate)
@@ -351,6 +390,117 @@ test('可见日期统一使用点分格式并保留标准 datetime', async ({ pa
   )
 })
 
+test('每篇文章的上一篇与下一篇跟随落笔列表顺序', async ({ page }) => {
+  await page.goto('/writing/')
+  const rows = await page.locator('.post-item').evaluateAll((items) =>
+    items.map((item) => ({
+      title: item.querySelector('.post-item__title')?.textContent?.trim() ?? '',
+      href: item.getAttribute('href') ?? '',
+    })),
+  )
+  expect(rows.map((row) => row.href)).toEqual(
+    writingOrder.map((slug) => `/writing/${slug}`),
+  )
+
+  for (const [index, row] of rows.entries()) {
+    const newer = rows[index - 1]
+    const older = rows[index + 1]
+
+    await page.goto(row.href)
+    await expect(page.locator('h1')).toHaveText(row.title)
+    await expect(
+      page.locator('.article > .article-body + .article-pager'),
+    ).toHaveCount(1)
+    await expect(page.locator('.article-pager')).toHaveAttribute(
+      'aria-label',
+      '文章导航',
+    )
+    await expect(page.locator('.article-pager__link')).toHaveCount(
+      Number(Boolean(newer)) + Number(Boolean(older)),
+    )
+
+    if (newer) {
+      const previous = page.locator('.article-pager__link--previous')
+      await expect(previous).toHaveAttribute('href', newer.href)
+      await expect(previous).toHaveAttribute('rel', 'prev')
+      await expect(previous.locator('.article-pager__label')).toHaveText(
+        '上一篇',
+      )
+      await expect(previous.locator('.article-pager__title')).toHaveText(
+        newer.title,
+      )
+    } else {
+      await expect(page.locator('.article-pager__link--previous')).toHaveCount(
+        0,
+      )
+    }
+
+    if (older) {
+      const next = page.locator('.article-pager__link--next')
+      await expect(next).toHaveAttribute('href', older.href)
+      await expect(next).toHaveAttribute('rel', 'next')
+      await expect(next.locator('.article-pager__label')).toHaveText('下一篇')
+      await expect(next.locator('.article-pager__title')).toHaveText(
+        older.title,
+      )
+    } else {
+      await expect(page.locator('.article-pager__link--next')).toHaveCount(0)
+    }
+  }
+})
+
+test('文章导航在正文之后，并在版心左右两端对齐', async ({ page }) => {
+  await page.goto('/writing/typography-test/')
+  const layout = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const element = document.querySelector<HTMLElement>(selector)
+      if (!element) throw new Error(`缺少文章导航元素：${selector}`)
+      const bounds = element.getBoundingClientRect()
+      return {
+        left: bounds.left,
+        right: bounds.right,
+        top: bounds.top,
+        bottom: bounds.bottom,
+      }
+    }
+    return {
+      article: rect('.article'),
+      body: rect('.article-body'),
+      pager: rect('.article-pager'),
+      previous: rect('.article-pager__link--previous'),
+      next: rect('.article-pager__link--next'),
+      returnLink: rect('.article-return'),
+    }
+  })
+
+  expect(layout.pager.top).toBeGreaterThanOrEqual(layout.body.bottom)
+  expect(layout.returnLink.top).toBeGreaterThanOrEqual(layout.pager.bottom)
+  expect(Math.abs(layout.previous.left - layout.article.left)).toBeLessThan(0.5)
+  expect(Math.abs(layout.next.right - layout.article.right)).toBeLessThan(0.5)
+  expect(layout.previous.right).toBeLessThan(layout.next.left)
+  expect(Math.abs(layout.previous.top - layout.next.top)).toBeLessThan(0.5)
+})
+
+test('上一篇与下一篇链接打开相邻文章', async ({ page }) => {
+  await page.goto('/writing/')
+  const titles = await page.locator('.post-item__title').allTextContents()
+
+  await page.goto('/writing/typography-test/')
+  const previous = page.locator('.article-pager__link--previous')
+  const next = page.locator('.article-pager__link--next')
+  await expect(previous.locator('.article-pager__title')).toHaveText(titles[0])
+  await expect(next.locator('.article-pager__title')).toHaveText(titles[2])
+
+  await previous.click()
+  await expect(page).toHaveURL(/\/writing\/astro-refactor\/?$/)
+  await expect(page.locator('h1')).toHaveText(titles[0])
+
+  await page.goto('/writing/typography-test/')
+  await page.locator('.article-pager__link--next').click()
+  await expect(page).toHaveURL(/\/writing\/2026-2-1\/?$/)
+  await expect(page.locator('h1')).toHaveText(titles[2])
+})
+
 test('拾遗栏目展示短记、摘录与外部链接', async ({ page }) => {
   await page.goto('/notes/')
   await expect(page).toHaveTitle('拾遗 · 是宜')
@@ -358,15 +508,15 @@ test('拾遗栏目展示短记、摘录与外部链接', async ({ page }) => {
   await expect(page.locator('.page-intro p')).toHaveText(
     '读到、想到、舍不得丢掉的。',
   )
-  await expect(page.locator('.shiyi-entry')).toHaveCount(12)
-  await expect(page.locator('.shiyi-entry--note')).toHaveCount(5)
+  await expect(page.locator('.shiyi-entry')).toHaveCount(13)
+  await expect(page.locator('.shiyi-entry--note')).toHaveCount(6)
   await expect(page.locator('.shiyi-entry--excerpt')).toHaveCount(4)
   await expect(page.locator('.shiyi-entry--link')).toHaveCount(3)
 
   const first = page.locator('.shiyi-entry').first()
   await expect(first).toHaveAttribute('class', /shiyi-entry--note/)
   await expect(first.locator('.shiyi-kind')).toHaveText('短记')
-  await expect(first).toContainText('把网站从“展示的地方”改成')
+  await expect(first).toContainText('尽我所能，也敬我不能。')
 
   await expect(page.locator('.shiyi-entry--excerpt .shiyi-source')).toHaveCount(
     4,
@@ -578,7 +728,7 @@ test('所有文章在 320px 下没有页面级横向溢出', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/writing/')
   const routes = await page
-    .locator('.post-list-link')
+    .locator('.post-item')
     .evaluateAll((links) =>
       links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
     )
@@ -615,6 +765,9 @@ test('写作后台作为静态入口可用', async ({ request }) => {
   expect(yaml).toContain('app_title: 是宜 · 写作后台')
   expect(yaml).toContain('folder: src/data/shiyi')
   expect(yaml).toContain('label: 拾遗')
+  expect(yaml).toContain('file: src/data/photos/photos.json')
+  expect(yaml).toContain('name: shape')
+  expect(yaml).toContain('value: square')
   expect(yaml).not.toContain('name: series')
   expect(yaml).toContain('border_radius: 8')
   expect(yaml).toContain('Noto Sans SC')
