@@ -611,6 +611,7 @@ test('写作后台作为静态入口可用', async ({ request }) => {
   expect(yaml).toContain('format: yaml-frontmatter')
   expect(yaml).toContain('media_folder: public/uploads')
   expect(yaml).toContain('widget: markdown')
+  expect(yaml).toContain('auth_methods: [token]')
   expect(yaml).toContain('app_title: 是宜 · 写作后台')
   expect(yaml).toContain('folder: src/data/shiyi')
   expect(yaml).toContain('label: 拾遗')

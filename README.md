@@ -142,14 +142,15 @@ https://shiyi.me/admin/
 
 本地开发时也可以打开 `http://127.0.0.1:4321/admin/index.html`（静态托管部署后 `/admin/` 会由服务器自动映射到入口文件）。后台直接读写 GitHub 仓库 `cyberheyu/shiyi.me` 的 `main` 分支，不依赖单独的数据库。
 
-### 第一次登录（最快方式）
+### 第一次登录
 
 1. 在 GitHub 的 **Settings → Developer settings → Fine-grained personal access tokens** 新建令牌。
 2. 仅授权 `cyberheyu/shiyi.me` 这一个仓库，仓库权限只给 **Contents: Read and write**。
 3. 建议设置较短有效期；不要使用拥有全部仓库写权限的经典令牌。
 4. 打开 `/admin/`，选择 **Sign in with Token**，粘贴令牌。
 
-令牌会保存在当前浏览器的本地存储里，所以只在可信设备上使用；不用时可在 GitHub 撤销令牌。该方式适合单人站长快速起步。需要更安全的多人登录或多设备长期使用时，再部署 [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth)（Cloudflare Worker + GitHub App），并在 `public/admin/config.yml` 的 backend 中配置 `base_url`。
+站点部署在 Vercel，没有配置 GitHub OAuth 中转，因此后台设置了 `auth_methods: [token]`，只保留访问令牌登录；直接点击 GitHub 登录会走 Netlify OAuth 并返回 Not found。  
+令牌会保存在当前浏览器的本地存储里，所以只在可信设备上使用；不用时可在 GitHub 撤销令牌。该方式适合单人站长快速起步。需要更安全的多人登录或多设备长期使用时，再部署 [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth)（Cloudflare Worker + GitHub App），在 `public/admin/config.yml` 的 backend 中配置 `base_url`，并将 `auth_methods` 改为 `[oauth, token]` 或 `[oauth]`。
 
 ### 写作流程
 
