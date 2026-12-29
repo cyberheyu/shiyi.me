@@ -22,40 +22,12 @@
     return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`
   }
 
-  const MarkdownBody = ({ body }) => {
-    const { useEffect, useRef } = CMS.React
-    const containerRef = useRef(null)
-
-    useEffect(() => {
-      const target = containerRef.current
-      if (!target) return
-
-      target.replaceChildren()
-      let destroy
-
-      if (typeof CMS.renderRichText === 'function') {
-        destroy = CMS.renderRichText(target, body || '')
-      } else if (window.marked && window.DOMPurify) {
-        target.innerHTML = window.DOMPurify.sanitize(
-          window.marked.parse(body || '', { breaks: true, gfm: true }),
-        )
-      }
-
-      return () => {
-        if (typeof destroy === 'function') destroy()
-      }
-    }, [body])
-
-    return html`<div class="article-body" data-key-path="body" ref=${containerRef}></div>`
-  }
-
-  const ArticlePreview = ({ entry, getAsset }) => {
+  const ArticlePreview = ({ entry, getAsset, widgetFor }) => {
     const data = entry.get('data')
     const fieldValue = (key) => data?.get(key) ?? ''
     const title = fieldValue('title') || '未命名文章'
     const abstract = fieldValue('abstract')
     const author = fieldValue('author')
-    const body = fieldValue('body')
     const dateText = formatDate(fieldValue('date'))
     const originalCover = fieldValue('coverImage')
     let coverUrl = originalCover
@@ -92,7 +64,7 @@
               ${author ? html`<span>${author}</span>` : null}
             </div>
           </header>
-          <${MarkdownBody} body=${body} />
+          <div class="article-body" data-key-path="body">${widgetFor('body')}</div>
         </article>
       </div>
     `

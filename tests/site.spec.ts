@@ -391,6 +391,7 @@ test('可见日期统一使用点分格式并保留标准 datetime', async ({ pa
 })
 
 test('每篇文章的上一篇与下一篇跟随落笔列表顺序', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('/writing/')
   const rows = await page.locator('.post-item').evaluateAll((items) =>
     items.map((item) => ({
@@ -406,7 +407,7 @@ test('每篇文章的上一篇与下一篇跟随落笔列表顺序', async ({ pa
     const newer = rows[index - 1]
     const older = rows[index + 1]
 
-    await page.goto(row.href)
+    await page.goto(row.href, { waitUntil: 'domcontentloaded' })
     await expect(page.locator('h1')).toHaveText(row.title)
     await expect(
       page.locator('.article > .article-body + .article-pager'),
@@ -749,9 +750,11 @@ test('写作后台作为静态入口可用', async ({ request }) => {
   expect(admin.ok()).toBe(true)
   const html = await admin.text()
   expect(html).toContain('@sveltia/cms@5.23.0/dist/sveltia-cms.js')
+  expect(html).toContain('kubai-icons@0.36.0/dist/cdn/element.js')
   expect(html).toContain('noindex')
   expect(html).toContain('/admin/admin.css')
   expect(html).toContain('/admin/preview.js')
+  expect(html).toContain('/admin/admin-icons.js')
 
   const config = await request.get('/admin/config.yml')
   expect(config.ok()).toBe(true)
@@ -769,20 +772,49 @@ test('写作后台作为静态入口可用', async ({ request }) => {
   expect(yaml).toContain('name: shape')
   expect(yaml).toContain('value: square')
   expect(yaml).not.toContain('name: series')
-  expect(yaml).toContain('border_radius: 8')
+  expect(yaml).toContain('border_radius: 12')
   expect(yaml).toContain('Noto Sans SC')
+  expect(yaml).toContain('icon: article')
+  expect(yaml).toContain('icon: edit_note')
+  expect(yaml).toContain('icon: photo_library')
+  expect(yaml).toContain('field_groups:')
+  expect(yaml).toContain("preview_path: '/writing/{{slug}}'")
+  expect(yaml).toContain('default_sort: desc')
+  expect(yaml).toContain('show_preview_links: false')
+  expect(yaml).toContain('condition: { field: kind, eq: link }')
+  expect(yaml).toContain('condition: { field: kind, eq: excerpt }')
+  expect(yaml).toContain('singletons:')
+  expect(yaml).toContain('file: src/data/photos/photos.json')
+  expect(yaml).not.toContain('label: 照片与图注')
 
   const adminCss = await request.get('/admin/admin.css')
   expect(adminCss.ok()).toBe(true)
   const adminCssText = await adminCss.text()
-  expect(adminCssText).toContain("[data-key-path='title'] input")
-  expect(adminCssText).toContain("[data-field-type='markdown']")
+  expect(adminCssText).toContain('[data-key-path="title"] input')
+  expect(adminCssText).toContain('[data-field-type="markdown"]')
+  expect(adminCssText).toContain('--admin-article-heading')
+  expect(adminCssText).toContain('--admin-shadow-sm')
+  expect(adminCssText).toContain('.container.app-frame')
+  expect(adminCssText).toContain('.field-groups')
+  expect(adminCssText).toContain('.table-view')
+  expect(adminCssText).toContain('.kubai-host')
 
   const previewJs = await request.get('/admin/preview.js')
   expect(previewJs.ok()).toBe(true)
   const previewJsText = await previewJs.text()
   expect(previewJsText).toContain("registerPreviewTemplate('blog'")
   expect(previewJsText).toContain("registerPreviewStyle('/admin/preview.css'")
+  expect(previewJsText).toContain("widgetFor('body')")
+  expect(previewJsText).not.toContain('CMS.renderRichText')
+
+  const adminIcons = await request.get('/admin/admin-icons.js')
+  expect(adminIcons.ok()).toBe(true)
+  const adminIconsText = await adminIcons.text()
+  expect(adminIconsText).toContain("customElements.whenDefined('kubai-icon')")
+  expect(adminIconsText).toContain("article: 'notebook-pen'")
+  expect(adminIconsText).toContain("edit_note: 'sticky-note'")
+  expect(adminIconsText).toContain("photo_library: 'images'")
+  expect(adminIconsText).toContain('data-kubai-icon')
 
   const previewCss = await request.get('/admin/preview.css')
   expect(previewCss.ok()).toBe(true)

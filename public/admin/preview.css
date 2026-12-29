@@ -780,6 +780,62 @@ pre {
   }
 }
 
+/* 上一篇 / 下一篇：顺序跟随落笔列表，上一篇更晚，下一篇更早。 */
+.article-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(1.25rem, 4vw, 2.5rem);
+  margin-block-start: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+.article-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-inline-size: 0;
+  border-radius: 0.15rem;
+  color: var(--article-link);
+  text-decoration: none;
+}
+
+.article-pager__link--next {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.article-pager__label {
+  color: var(--article-meta);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.article-pager__title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+.article-pager__link:hover .article-pager__title {
+  color: var(--link-quiet);
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+.article-pager__link:focus-visible {
+  outline: 2px solid var(--article-focus);
+  outline-offset: 3px;
+}
+
+.article-pager__link:focus-visible .article-pager__title {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
 /* admin-preview.css */
 /* 仅在 Sveltia CMS 的文章预览 iframe 内生效。 */
 .preview-page {

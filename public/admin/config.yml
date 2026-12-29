@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.23.0/schema/sveltia-cms.json
 
 app_title: 是宜 · 写作后台
 site_url: https://shiyi.me
@@ -11,19 +11,19 @@ logo:
 theme:
   colors:
     accent:
-      light: '#4b5f72'
-      dark: '#b8c7d9'
+      light: '#6d28d9'
+      dark: '#c4b5fd'
     neutral:
-      light: '#646464'
-      dark: '#b4b4b4'
+      light: '#665f57'
+      dark: '#bdb6ac'
     background:
-      light: '#f5f5f5'
-      dark: '#1d1e20'
+      light: '#f4f1eb'
+      dark: '#141514'
   fonts:
-    body: '"Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
-    heading: '"Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
-    monospace: '"JetBrains Mono", Consolas, monospace'
-  border_radius: 8
+    body: '"Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif'
+    heading: '"Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif'
+    monospace: '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace'
+  border_radius: 12
 
 backend:
   name: github
@@ -34,88 +34,114 @@ backend:
 media_folder: public/uploads
 public_folder: /uploads
 
+# icon 使用 Material Symbols 名称作为 CDN 不可用时的后备；
+# 界面中的 Kubai Icons 替换映射位于 public/admin/admin-icons.js。
 collections:
   - name: blog
     label: 文章
     label_singular: 文章
+    icon: article
     folder: src/data/blog
     extension: md
     format: yaml-frontmatter
     create: true
     delete: true
+    preview_path: '/writing/{{slug}}'
     sortable_fields:
-      - date
+      - field: date
+        label: 发布日期
+        default_sort: desc
       - title
-    fields:
-      - label: 标题
-        name: title
-        widget: string
-        required: true
+      - author
+    table_columns:
+      - _summary
+      - date
+      - author
+      - { field: "{{isDraft | ternary('草稿', '已发布')}}", label: 状态 }
+    field_groups:
+      - name: content
+        label: 内容
+        fields:
+          - label: 标题
+            name: title
+            widget: string
+            required: true
 
-      - label: 摘要
-        name: abstract
-        widget: text
-        required: false
-        hint: 显示在文章标题下方；留空时不会显示摘要。
+          - label: 摘要
+            name: abstract
+            widget: text
+            required: false
+            hint: 显示在文章标题下方；留空时不会显示摘要。
 
-      - label: 发布日期
-        name: date
-        widget: datetime
-        type: date
-        required: true
+          - label: 封面图
+            name: coverImage
+            widget: image
+            required: false
+            choose_url: true
+            hint: 可以上传新图片，也可以保留已有的图片地址。
 
-      - label: 作者
-        name: author
-        widget: string
-        required: true
-        default: 和豫
+          - label: 正文
+            name: body
+            widget: markdown
+            required: false
 
-      - label: 标签
-        name: tags
-        widget: list
-        required: false
-        default: []
-        field:
-          label: 标签
-          name: item
-          widget: string
+      - name: publish
+        label: 发布
+        fields:
+          - label: 发布日期
+            name: date
+            widget: datetime
+            type: date
+            required: true
 
-      - label: 草稿
-        name: isDraft
-        widget: boolean
-        required: true
-        default: true
-        hint: 开启时不会出现在博客列表和 RSS 中；关闭后才会正式发布。
+          - label: 作者
+            name: author
+            widget: string
+            required: true
+            default: 和豫
 
-      - label: 精选
-        name: isFeatured
-        widget: boolean
-        required: true
-        default: false
+          - label: 草稿
+            name: isDraft
+            widget: boolean
+            required: true
+            default: true
+            hint: 开启时不会出现在博客列表和 RSS 中；关闭后才会正式发布。
 
-      - label: 封面图
-        name: coverImage
-        widget: image
-        required: false
-        choose_url: true
-        hint: 可以上传新图片，也可以保留已有的图片地址。
+          - label: 精选
+            name: isFeatured
+            widget: boolean
+            required: true
+            default: false
+            hint: 标记为精选文章。
 
-      - label: 正文
-        name: body
-        widget: markdown
-        required: false
+          - label: 标签
+            name: tags
+            widget: list
+            required: false
+            default: []
+            hint: 用于整理文章，可添加多个标签。
+            field:
+              label: 标签
+              name: item
+              widget: string
 
   - name: shiyi
     label: 拾遗
     label_singular: 拾遗
+    icon: edit_note
     folder: src/data/shiyi
     extension: md
     format: yaml-frontmatter
     create: true
     delete: true
+    show_preview_links: false
+    summary: "{{date | date('YYYY.MM.DD')}} · {{fields.body | plainify | truncate(36)}}"
     sortable_fields:
-      - date
+      - field: date
+        label: 日期
+        default_sort: desc
       - kind
+      - title
     fields:
       - label: 类型
         name: kind
@@ -130,6 +156,32 @@ collections:
           - label: 链接
             value: link
 
+      - label: 标题
+        name: title
+        widget: string
+        required: false
+        hint: 短记和摘录可以留空；链接类型请填写链接标题。
+
+      - label: 内容
+        name: body
+        widget: markdown
+        required: false
+        hint: 短记写正文；摘录写引用原文；链接可以写一句推荐理由。
+
+      - label: 链接地址
+        name: url
+        widget: string
+        required: true
+        condition: { field: kind, eq: link }
+        hint: 填写完整的 https:// 地址。
+
+      - label: 来源
+        name: source
+        widget: string
+        required: true
+        condition: { field: kind, eq: excerpt }
+        hint: 例如：苏轼《临江仙》。
+
       - label: 日期
         name: date
         widget: datetime
@@ -143,94 +195,70 @@ collections:
         default: true
         hint: 开启时不会出现在拾遗页面；关闭后才会公开。
 
-      - label: 标题
-        name: title
-        widget: string
-        required: false
-        hint: 短记和摘录可以留空；链接类型请填写链接标题。
-
-      - label: 链接地址
-        name: url
-        widget: string
-        required: false
-        hint: 仅链接类型需要，填写完整的 https:// 地址。
-
-      - label: 来源
-        name: source
-        widget: string
-        required: false
-        hint: 仅摘录类型需要，例如：苏轼《临江仙》。
-
-      - label: 内容
-        name: body
-        widget: markdown
-        required: false
-        hint: 短记写正文；摘录写引用原文；链接可以写一句推荐理由。
-
+singletons:
   - name: photos
     label: 定格
-    files:
-      - name: gallery
-        label: 照片与图注
-        file: src/data/photos/photos.json
+    icon: photo_library
+    file: src/data/photos/photos.json
+    show_preview_links: false
+    fields:
+      - label: 照片列表
+        name: photos
+        widget: list
+        label_singular: 照片
+        summary: '{{fields.name}}'
+        hint: 列表顺序就是定格页面的显示顺序；可拖动调整。
         fields:
-          - label: 照片列表
-            name: photos
-            widget: list
-            label_singular: 照片
-            summary: '{{fields.name}}'
-            hint: 列表顺序就是定格页面的显示顺序；可拖动调整。
-            fields:
-              - label: 照片
-                name: url
-                widget: image
-                required: true
-                choose_url: true
-                hint: 可以直接上传新照片，也可以保留已有的 https:// 图片地址。
+          - label: 照片
+            name: url
+            widget: image
+            required: true
+            choose_url: true
+            hint: 可以直接上传新照片，也可以保留已有的 https:// 图片地址。
 
-              - label: 名称
-                name: name
-                widget: string
-                required: true
-                hint: 显示在照片下方，也作为图片的替代文本。
+          - label: 名称
+            name: name
+            widget: string
+            required: true
+            hint: 显示在照片下方，也作为图片的替代文本。
 
-              - label: 构图
-                name: shape
-                widget: select
-                required: true
-                default: wide
-                options:
-                  - label: 横图（宽版，占 8 列）
-                    value: wide
-                  - label: 竖图（窄版，占 4 列）
-                    value: tall
-                  - label: 方图（半宽，占 6 列）
-                    value: square
-                hint: 决定桌面端画廊中的占位宽度；手机端统一为单列。
+          - label: 构图
+            name: shape
+            widget: select
+            required: true
+            default: wide
+            options:
+              - label: 横图（宽版，占 8 列）
+                value: wide
+              - label: 竖图（窄版，占 4 列）
+                value: tall
+              - label: 方图（半宽，占 6 列）
+                value: square
+            hint: 决定桌面端画廊中的占位宽度；手机端统一为单列。
 
-              - label: 拍摄地点
-                name: where
-                widget: string
-                required: false
-                hint: 例如：广东省广州市。
+          - label: 拍摄地点
+            name: where
+            widget: string
+            required: false
+            hint: 例如：广东省广州市。
 
-              - label: 拍摄日期
-                name: when
-                widget: datetime
-                type: date
-                required: false
-                hint: 留空时图注只显示地点。
+          - label: 拍摄日期
+            name: when
+            widget: datetime
+            type: date
+            required: false
+            hint: 留空时图注只显示地点。
 
-              - label: 原图宽度
-                name: width
-                widget: number
-                value_type: int
-                required: false
-                hint: 可选，单位为像素。填写宽高可以让图片加载前预留比例，减少版面跳动。
+          - label: 原图宽度
+            name: width
+            widget: number
+            value_type: int
+            required: false
+            hint: 可选，单位为像素。填写宽高可以让图片加载前预留比例，减少版面跳动。
 
-              - label: 原图高度
-                name: height
-                widget: number
-                value_type: int
-                required: false
-                hint: 可选，单位为像素，与宽度一起填写。
+          - label: 原图高度
+            name: height
+            widget: number
+            value_type: int
+            required: false
+            hint: 可选，单位为像素，与宽度一起填写。

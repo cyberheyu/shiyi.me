@@ -1,43 +1,903 @@
 /*
- * Sveltia CMS 编辑区的字体与局部排版。
- * 只使用官方文档提供的稳定字段属性，不依赖会随版本变化的内部类名。
+ * 是宜 · 写作后台外观
+ *
+ * 官方稳定钩子：主题变量、字段的 data-field-type / data-key-path、
+ * 以及 Sveltia 的语义化界面类名。当前样式针对固定版本 5.23.0 验证；
+ * 升级后台脚本版本后，请重新检查登录、列表和编辑表单。
  */
 
 :root {
-  --admin-font-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  --admin-font-mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  --admin-font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --admin-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
-/* 标题输入框：使用接近文章页 H1 的尺度和呼吸感。 */
-[data-key-path='title'] input,
-[data-key-path='title'] textarea {
-  padding-block: 0.35rem;
-  font-family: var(--admin-font-sans);
-  font-size: clamp(1.4rem, 1.25rem + 0.55vw, 1.75rem);
+/* --------------------------------------------------------------------------
+ * 设计令牌
+ * -------------------------------------------------------------------------- */
+
+html:root {
+  --admin-border: light-dark(rgb(48 42 34 / 0.12), rgb(255 250 240 / 0.1));
+  --admin-border-soft: light-dark(rgb(48 42 34 / 0.08), rgb(255 250 240 / 0.07));
+  --admin-border-strong: light-dark(rgb(48 42 34 / 0.18), rgb(255 250 240 / 0.16));
+  --admin-panel: color-mix(in srgb, var(--sui-color-background-secondary) 62%, var(--sui-color-background));
+  --admin-panel-raised: color-mix(in srgb, var(--sui-color-background) 97%, var(--sui-color-accent));
+  --admin-accent-soft: color-mix(in srgb, var(--sui-color-accent) 12%, transparent);
+  --admin-accent-softer: color-mix(in srgb, var(--sui-color-accent) 7%, transparent);
+  --admin-transition: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --admin-radius: 1rem;
+  --admin-radius-sm: 0.75rem;
+  --admin-radius-lg: 1.25rem;
+  --admin-shadow-xs: 0 1px 2px light-dark(rgb(31 35 28 / 0.05), rgb(0 0 0 / 0.3));
+  --admin-shadow-sm: 0 1px 2px light-dark(rgb(31 35 28 / 0.04), rgb(0 0 0 / 0.25)),
+    0 6px 18px -10px light-dark(rgb(31 35 28 / 0.14), rgb(0 0 0 / 0.5));
+  --admin-shadow-md: 0 14px 34px -18px light-dark(rgb(31 35 28 / 0.24), rgb(0 0 0 / 0.65));
+  --admin-shadow-lg: 0 30px 80px -36px light-dark(rgb(20 24 20 / 0.35), rgb(0 0 0 / 0.8));
+  --admin-table-columns: 2rem minmax(0, 1fr) 7.5rem 4rem 4.5rem 2.25rem;
+
+  /* 与 src/styles/tokens.css 同步的文章排版颜色 */
+  --admin-article-heading: light-dark(#171717, #f5f5f5);
+  --admin-article-text: light-dark(#404040, #e5e5e5);
+  --admin-article-meta: light-dark(#646464, #b4b4b4);
+  --admin-article-quote: light-dark(#525252, #c4c4c4);
+  --admin-article-rule: light-dark(#d4d4d4, #404040);
+  --admin-article-rule-strong: light-dark(#8a8a8a, #737373);
+  --admin-article-soft: light-dark(#ededed, #262626);
+  --admin-article-code-bg: light-dark(#e8e8e8, #303030);
+  --admin-article-code-block: light-dark(#efefef, #111214);
+  --admin-article-code-text: light-dark(#262626, #f0f0f0);
+  --admin-article-link: light-dark(#171717, #f5f5f5);
+  --admin-article-link-hover: light-dark(#6b21a8, #d8b4fe);
+
+  /* Sveltia 的间距、圆角和浮层变量 */
+  --sui-toolbar-primary-size: 64px;
+  --sui-toolbar-secondary-size: 52px;
+  --sui-row-primary-height: 68px;
+  --sui-tree-item-height: 42px;
+  --sui-tree-item-border-radius: 12px;
+  --sui-tree-item-padding: 0.55rem 0.75rem;
+  --sui-tree-background-color: transparent;
+  --sui-textbox-height: 40px;
+  --sui-textbox-multiline-padding: 14px;
+  --sui-control-md-height: 40px;
+  --sui-control-md-padding: 0 0.8rem;
+  --sui-textbox-singleline-padding: 0 0.8rem;
+  --sui-textbox-border-radius: 10px;
+  --sui-button-md-height: 38px;
+  --sui-button-md-padding: 0 1rem;
+  --sui-option-height: 36px;
+  --sui-listbox-border-radius: 14px;
+
+  /* 表面、边框与状态色 */
+  --sui-color-border: var(--admin-border);
+  --sui-color-border-secondary: var(--admin-border-soft);
+  --sui-color-border-strong: var(--admin-border-strong);
+  --sui-textbox-border-color: var(--admin-border);
+  --sui-textbox-background-color: var(--sui-color-background-content);
+  --sui-color-background-hover: var(--admin-accent-softer);
+  --sui-color-background-selected: var(--admin-accent-soft);
+  --sui-color-background-active: var(--admin-accent-soft);
+  --sui-checkbox-background-color: transparent;
+  --sui-checkbox-border-color: var(--admin-border-strong);
+  --sui-checkbox-height: 18px;
+  --sui-checkbox-border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+ * 基础质感
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme] ::selection {
+  background: color-mix(in srgb, var(--sui-color-accent) 22%, transparent);
+}
+
+html[data-theme] .outer.app-background,
+html[data-theme] .content-editor.app-background {
+  background:
+    radial-gradient(
+      900px 480px at 8% -8%,
+      color-mix(in srgb, var(--sui-color-accent) 13%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      760px 460px at 100% 0%,
+      color-mix(in srgb, var(--sui-color-accent) 8%, transparent),
+      transparent 58%
+    ),
+    var(--cms-background-color);
+}
+
+html[data-theme] :focus-visible {
+  outline-color: var(--sui-color-accent);
+}
+
+html[data-theme] [hidden] {
+  display: none !important;
+}
+
+/* Kubai Icons 作为 Sveltia 图标的覆盖层；原文字节点留在文档流中，
+ * Sveltia 更新动态图标名称时不会丢失布局或状态。 */
+html[data-theme] .sui.icon.kubai-host {
+  position: relative;
+  overflow: visible !important;
+}
+
+html[data-theme] .sui.icon.kubai-host > .kubai-source-text {
+  visibility: visible;
+}
+
+html[data-theme] .sui.icon[data-kubai-icon] > .kubai-source-text {
+  visibility: hidden;
+}
+
+html[data-theme] .sui.icon.kubai-host > kubai-icon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+html[data-theme] .sui.icon[data-kubai-icon] > kubai-icon {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+ * 登录页：一张带品牌感的轻量卡片
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] .container.app-frame {
+  position: relative;
+  flex: 0 0 auto;
+  inline-size: min(calc(100% - 2rem), 27rem);
+  block-size: auto;
+  margin: auto;
+  padding: clamp(2rem, 5vw, 2.9rem) clamp(1.35rem, 4vw, 2.35rem);
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--sui-color-background-content) 86%, transparent);
+  box-shadow: var(--admin-shadow-lg);
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+}
+
+html[data-theme] .container.app-frame::before {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--sui-color-accent),
+    color-mix(in srgb, var(--sui-color-accent) 35%, transparent) 55%,
+    transparent
+  );
+  content: "";
+}
+
+html[data-theme] .container.app-frame .inner {
+  inline-size: 100%;
+  gap: 1rem;
+  margin: 0;
+}
+
+html[data-theme] .container.app-frame .logo {
+  inline-size: 4rem;
+  block-size: 4rem;
+  padding: 0.65rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 1.25rem;
+  background: var(--sui-color-background-content);
+  box-shadow: var(--admin-shadow-sm);
+  object-fit: contain;
+}
+
+html[data-theme] .container.app-frame h1 {
+  margin-block-start: 0.25rem;
+  color: var(--sui-color-text-strong);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem);
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: normal;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-/* 摘要更接近文章页导语的字号、行高和宽度。 */
-[data-key-path='abstract'] textarea {
-  font-family: var(--admin-font-sans);
+html[data-theme] .container.app-frame .buttons {
+  inline-size: 100%;
+  gap: 0.7rem;
+  margin-block-start: 0.65rem;
+}
+
+html[data-theme] .container.app-frame .buttons > .button {
+  inline-size: 100%;
+  block-size: 2.75rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+html[data-theme] .container.app-frame .buttons > .sui.spacer {
+  display: none;
+}
+
+html[data-theme] .container.app-frame .buttons > div:not(.sui) {
+  max-inline-size: 20rem;
+  color: var(--sui-color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+html[data-theme] .powered-by {
+  color: var(--sui-color-text-tertiary);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+ * 顶部工具栏与按钮
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] .toolbar-wrapper > .sui.toolbar.primary,
+html[data-theme] .content-editor > .sui.toolbar.primary {
+  border-block-end: 1px solid var(--admin-border-soft);
+  background: color-mix(in srgb, var(--sui-color-background) 78%, transparent) !important;
+  box-shadow: 0 1px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.03));
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+html[data-theme] .toolbar-wrapper > .sui.toolbar.primary {
+  padding-inline: clamp(0.75rem, 1.4vw, 1.35rem);
+}
+
+html[data-theme] .toolbar-wrapper .search-bar .text-input {
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sui-color-background-content) 78%, transparent);
+  box-shadow: var(--admin-shadow-xs);
+  transition:
+    border-color var(--admin-transition),
+    box-shadow var(--admin-transition),
+    background-color var(--admin-transition);
+}
+
+html[data-theme] .toolbar-wrapper .search-bar .text-input:focus-within {
+  border-color: color-mix(in srgb, var(--sui-color-accent) 55%, var(--admin-border));
+  background: var(--sui-color-background-content);
+  box-shadow: 0 0 0 4px var(--admin-accent-soft);
+}
+
+html[data-theme] .toolbar-wrapper .search-bar input {
+  text-align: start;
+}
+
+html[data-theme] .toolbar-wrapper .search-bar input::placeholder {
+  text-align: start;
+}
+
+html[data-theme] .sui.button.primary {
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1)),
+    0 8px 18px -10px color-mix(in srgb, var(--sui-color-accent) 70%, transparent);
+  transition:
+    transform var(--admin-transition),
+    box-shadow var(--admin-transition),
+    background-color var(--admin-transition);
+}
+
+html[data-theme] .sui.button.primary:is(:hover, :focus-visible):not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.12)),
+    0 12px 24px -12px color-mix(in srgb, var(--sui-color-accent) 80%, transparent);
+}
+
+html[data-theme] .sui.toolbar .button.ghost:is(:hover, :focus-visible):not([aria-disabled="true"]) {
+  background: var(--admin-accent-softer);
+}
+
+/* --------------------------------------------------------------------------
+ * 左侧集合导航
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] .primary-sidebar {
+  padding: 0.9rem 0.7rem 1.25rem;
+  border-inline-end: 1px solid var(--admin-border-soft);
+  background: color-mix(in srgb, var(--sui-color-background-secondary) 52%, transparent);
+}
+
+html[data-theme] .primary-sidebar .option-group > .label {
+  padding: 0.45rem 0.75rem 0.55rem;
+  color: var(--sui-color-text-tertiary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* 定格是单例，定位为和文章、拾遗并列的一级入口；不显示 Sveltia 的“文件”小标题。 */
+html[data-theme] .primary-sidebar .option-group + .option-group {
+  margin-block-start: 0.45rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--admin-border-soft);
+}
+
+html[data-theme] .primary-sidebar .option-group + .option-group > .label {
+  display: none;
+}
+
+html[data-theme] .primary-sidebar .treeitem > .row {
+  gap: 0.65rem;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.85rem;
+  transition:
+    background-color var(--admin-transition),
+    color var(--admin-transition),
+    box-shadow var(--admin-transition);
+}
+
+html[data-theme] .primary-sidebar .treeitem > .row .sui.icon {
+  color: var(--sui-color-text-secondary);
+  font-size: 1.25rem;
+}
+
+html[data-theme] .primary-sidebar .treeitem[aria-selected="true"] > .row {
+  background: var(--admin-accent-soft) !important;
+  box-shadow: inset 2px 0 0 var(--sui-color-accent);
+  color: var(--sui-color-text-strong) !important;
+}
+
+html[data-theme] .primary-sidebar .treeitem[aria-selected="true"] > .row .sui.icon {
+  color: var(--sui-color-accent);
+}
+
+html[data-theme] .primary-sidebar .treeitem .label {
+  font-weight: 500;
+}
+
+html[data-theme] .primary-sidebar .treeitem .count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.7rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sui-color-background-content) 80%, transparent);
+  color: var(--sui-color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+html[data-theme] .primary-sidebar .treeitem[aria-selected="true"] > .row .count {
+  border-color: transparent;
+  background: var(--sui-color-background-content);
+  color: var(--sui-color-accent-text);
+}
+
+/* --------------------------------------------------------------------------
+ * 集合列表：标题、工具条与卡片
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] main.wrapper > div.wrapper > .sui.toolbar.primary {
+  background: transparent;
+  padding-inline: clamp(1rem, 2vw, 1.75rem);
+}
+
+html[data-theme] main.wrapper > div.wrapper > .sui.toolbar.primary h2 {
+  color: var(--sui-color-text-strong);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+html[data-theme] main.wrapper > .main-inner {
+  border-block-start: 1px solid var(--admin-border-soft);
+  border-inline-start: 1px solid var(--admin-border-soft);
+  border-start-start-radius: 1.5rem;
+  background: var(--admin-panel);
+}
+
+html[data-theme] .main-inner-main > .toolbar {
+  padding-inline: clamp(0.85rem, 1.8vw, 1.5rem);
+}
+
+html[data-theme] :is(.list-view, .table-view) {
+  padding: 0.25rem clamp(0.85rem, 1.8vw, 1.5rem) 1.75rem;
+}
+
+html[data-theme] :is(.list-view, .table-view) .sui.grid {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.6rem;
+  inline-size: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+html[data-theme] :is(.list-view, .table-view) .grid-body {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.6rem;
+  inline-size: 100%;
+}
+
+html[data-theme] :is(.list-view, .table-view) .grid-body .grid-row {
+  display: flex !important;
+  align-items: center;
+  block-size: auto !important;
+  inline-size: 100%;
+  min-block-size: 4.25rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: var(--admin-radius);
+  background: var(--sui-color-background-content);
+  box-shadow: var(--admin-shadow-xs);
+  transition:
+    border-color var(--admin-transition),
+    box-shadow var(--admin-transition),
+    background-color var(--admin-transition),
+    transform var(--admin-transition);
+}
+
+html[data-theme] :is(.list-view, .table-view) .grid-body .grid-row:hover {
+  border-color: color-mix(in srgb, var(--sui-color-accent) 32%, var(--admin-border));
+  box-shadow: var(--admin-shadow-md);
+  transform: translateY(-1px);
+}
+
+html[data-theme] :is(.list-view, .table-view) .grid-body .grid-row[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--sui-color-accent) 65%, var(--admin-border));
+  background: color-mix(in srgb, var(--sui-color-accent) 6%, var(--sui-color-background-content));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sui-color-accent) 40%, transparent);
+}
+
+/* 列表视图 */
+html[data-theme] .list-view .grid-body .grid-cell {
+  display: flex !important;
+  align-items: center;
+  block-size: auto;
+  min-block-size: 3rem;
+  padding: 0 0.55rem;
+  border: 0;
+  overflow: visible;
+}
+
+html[data-theme] .list-view .grid-body .grid-cell.image {
+  display: none !important;
+}
+
+html[data-theme] .list-view .grid-body .grid-cell.title {
+  flex: 1 1 auto;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+html[data-theme] .list-view .grid-body .grid-cell.checkbox {
+  flex: 0 0 auto;
+  padding-inline: 0.3rem 0.35rem;
+}
+
+/* 让列表视图的行内复选框和工具栏的全选框共用一条竖向对齐线。 */
+html[data-theme] .list-view .grid-body .grid-cell.checkbox .sui.checkbox {
+  transform: translateX(5.4px);
+}
+
+html[data-theme] .list-view .grid-body .grid-cell.status {
+  flex: 0 0 auto;
+}
+
+html[data-theme] .list-view .grid-body .grid-row .label {
+  color: var(--sui-color-text-strong);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* 表格视图：同样是卡片行，只保留更紧凑的列 */
+html[data-theme] .table-view .grid-head {
+  display: block !important;
+}
+
+html[data-theme] .table-view .grid-head .grid-row {
+  display: grid !important;
+  grid-template-columns: var(--admin-table-columns);
+  align-items: center;
+  gap: 0.75rem;
+  block-size: 2.5rem !important;
+  min-block-size: 0;
+  padding: 0 0.8rem;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+html[data-theme] .table-view .grid-head .grid-row:hover {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-theme] .table-view .grid-body .grid-row {
+  display: grid !important;
+  grid-template-columns: var(--admin-table-columns);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.8rem;
+}
+
+html[data-theme] .table-view :is(.grid-col-header, .grid-cell) {
+  display: flex !important;
+  align-items: center;
+  min-inline-size: 0;
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
+  overflow: hidden;
+}
+
+html[data-theme] .table-view :is(.grid-col-header, .grid-cell).image {
+  display: none !important;
+}
+
+html[data-theme] .table-view .grid-col-header {
+  color: var(--sui-color-text-tertiary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+html[data-theme] .table-view .grid-col-header .sort-button {
+  block-size: auto;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+html[data-theme] .table-view .grid-col-header .sort-button:hover {
+  color: var(--sui-color-text-strong);
+}
+
+html[data-theme] .table-view .grid-body .grid-cell.title {
+  color: var(--sui-color-text-strong);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+html[data-theme] .table-view .grid-body .grid-cell.title .label {
+  min-inline-size: 0;
+}
+
+html[data-theme] .table-view .grid-body .grid-cell.column {
+  color: var(--sui-color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+html[data-theme] .table-view .grid-body .grid-cell.checkbox,
+html[data-theme] .table-view .grid-head .grid-col-header.checkbox,
+html[data-theme] .table-view .grid-body .grid-cell.status {
+  justify-content: center;
+}
+
+html[data-theme] .table-view .grid-body .grid-cell.status {
+  color: var(--sui-color-accent);
+}
+
+/* 网格视图保持轻量，只补上圆角与浮起 */
+html[data-theme] .grid-view .grid-row {
+  border-radius: var(--admin-radius);
+  transition:
+    box-shadow var(--admin-transition),
+    transform var(--admin-transition);
+}
+
+html[data-theme] .grid-view .grid-row:hover {
+  box-shadow: var(--admin-shadow-md);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+ * 文章编辑器：表单卡片、标签页与输入控件
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] .content-editor .content-area {
+  border-block-start: 1px solid var(--admin-border-soft);
+  border-inline-start: 1px solid var(--admin-border-soft);
+  border-start-start-radius: 1.5rem;
+  background: var(--admin-panel);
+}
+
+html[data-theme] .content-editor > .toolbar .back {
+  margin-inline-end: 0.35rem;
+}
+
+html[data-theme] .content-editor > .toolbar h2 {
+  gap: 0.5rem;
   font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html[data-theme] .content-editor > .toolbar h2 > span > bdi:first-child {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: var(--admin-accent-soft);
+  color: var(--sui-color-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* 单例编辑器直接显示“定格”，不再保留“文件 ›”面包屑。 */
+html[data-theme] .content-editor > .toolbar h2.is-singleton-heading > span {
+  font-size: 0;
+}
+
+html[data-theme] .content-editor > .toolbar h2.is-singleton-heading > span > bdi:first-child {
+  display: none;
+}
+
+html[data-theme] .content-editor > .toolbar h2.is-singleton-heading > span > bdi:last-child {
+  font-size: 1rem;
+}
+
+html[data-theme] .content-editor .pane .header {
+  background: color-mix(in srgb, var(--admin-panel) 80%, transparent);
+  border-block-end: 1px solid var(--admin-border-soft);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html[data-theme] .content-editor .pane .header h3 {
+  color: var(--sui-color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme] .content-editor .field-groups {
+  border-block-end: 1px solid var(--admin-border-soft);
+  background: color-mix(in srgb, var(--admin-panel) 92%, transparent);
+  padding-block: 0.55rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html[data-theme] .content-editor .field-groups .tab-list {
+  padding-inline: 1.1rem;
+}
+
+html[data-theme] .content-editor .field-groups .tab-list .inner {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sui-color-background-tertiary) 72%, transparent);
+}
+
+html[data-theme] .content-editor .field-groups .tab-list .indicator {
+  display: none !important;
+}
+
+html[data-theme] .content-editor .field-groups .tab-list .tab {
+  block-size: 2rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  color: var(--sui-color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+html[data-theme] .content-editor .field-groups .tab-list .tab[aria-selected="true"] {
+  background: var(--sui-color-background-content) !important;
+  box-shadow: var(--admin-shadow-xs);
+  color: var(--sui-color-text-strong) !important;
+}
+
+/* 字段容器：短字段两列，其余占满整行 */
+html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1rem 1.1rem 2rem;
+}
+
+html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) > .field {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: var(--admin-radius);
+  background: var(--sui-color-background-content);
+  box-shadow: var(--admin-shadow-xs);
+  transition:
+    border-color var(--admin-transition),
+    box-shadow var(--admin-transition);
+}
+
+html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) > .field:focus-within {
+  border-color: color-mix(in srgb, var(--sui-color-accent) 35%, var(--admin-border));
+  box-shadow: var(--admin-shadow-sm);
+}
+
+html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) > .field:is(
+  [data-key-path="date"],
+  [data-key-path="author"],
+  [data-key-path="isDraft"],
+  [data-key-path="isFeatured"]
+) {
+  grid-column: span 1;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field > header {
+  align-items: center;
+  margin-block-end: 0.55rem;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field > header > h4 {
+  color: var(--sui-color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.4;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field .required {
+  color: var(--sui-color-accent);
+}
+
+html[data-theme] .pane[data-mode="edit"] .field .footer {
+  margin-block-start: 0.45rem;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field .hint {
+  color: var(--sui-color-text-tertiary);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field .sui.button.iconic {
+  color: var(--sui-color-text-tertiary);
+}
+
+html[data-theme] .pane[data-mode="edit"] .field .sui.button.iconic:hover {
+  color: var(--sui-color-text-strong);
+}
+
+/* 标签列表：每项收紧为一行输入，保留拖动与排序手柄 */
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-list {
+  gap: 0.45rem;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item {
+  overflow: hidden;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 0.8rem;
+  background: var(--sui-color-background-content);
+}
+
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item > .header {
+  min-block-size: 2rem;
+  padding: 0.25rem 0.45rem;
+  border-block-end: 1px solid var(--admin-border-soft);
+  background: color-mix(in srgb, var(--sui-color-background-tertiary) 72%, transparent);
+}
+
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item > .item-body {
+  padding: 0.55rem 0.65rem 0.6rem;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item .field {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item .field > header,
+html[data-theme] .pane[data-mode="edit"] .field[data-key-path="tags"] .item-wrapper .item .field > .footer {
+  display: none;
+}
+
+html[data-theme] .content-editor .pane[data-mode="edit"] .content::-webkit-scrollbar,
+html[data-theme] .list-container::-webkit-scrollbar {
+  inline-size: 8px;
+  block-size: 8px;
+}
+
+html[data-theme] .content-editor .pane[data-mode="edit"] .content::-webkit-scrollbar-thumb,
+html[data-theme] .list-container::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sui-color-text-tertiary) 32%, transparent);
+}
+
+html[data-theme] .content-editor .pane[data-mode="edit"] .content::-webkit-scrollbar-track,
+html[data-theme] .list-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 编辑器右侧的浮动工具栏 */
+html[data-theme] .content-editor .sidebar .tabs {
+  inline-size: 2.75rem;
+  margin-block: 0.75rem;
+  margin-inline: 0.35rem;
+  padding: 0.35rem 0;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sui-color-background) 82%, transparent);
+  box-shadow: var(--admin-shadow-sm);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html[data-theme] .content-editor .sidebar .tabs button {
+  border-radius: 999px !important;
+}
+
+html[data-theme] .pane[data-mode="preview"] .wrapper {
+  background: var(--admin-panel);
+}
+
+/* --------------------------------------------------------------------------
+ * 字段专属排版
+ * 字号、行高、字距与颜色同步自 src/styles/tokens.css 和 article.css，
+ * 让后台里正在编辑的文字与文章页的实际排版一致。
+ * -------------------------------------------------------------------------- */
+
+html[data-theme] [data-key-path="title"] input,
+html[data-theme] [data-key-path="title"] textarea {
+  padding-block: 0.35rem;
+  color: var(--admin-article-heading);
+  font-family: var(--admin-font-sans);
+  font-size: clamp(1.5rem, 1.35rem + 0.55vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+html[data-theme] [data-key-path="abstract"] textarea {
+  color: var(--admin-article-text);
+  font-family: var(--admin-font-sans);
+  font-size: 1.125rem;
   font-weight: 400;
-  line-height: 1.75;
+  line-height: 1.65;
   letter-spacing: normal;
 }
 
-/* Markdown 正文编辑区：沿用网站的字体栈和中文阅读行高。 */
-[data-field-type='markdown'] {
+html[data-theme] [data-field-type="markdown"] {
+  color: var(--admin-article-text);
   font-family: var(--admin-font-sans);
   font-size: 1rem;
   line-height: 1.75;
 }
 
-[data-field-type='markdown'] [contenteditable='true'],
-[data-field-type='markdown'] .cm-content,
-[data-field-type='markdown'] textarea {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"],
+html[data-theme] [data-field-type="markdown"] .cm-content,
+html[data-theme] [data-field-type="markdown"] textarea {
+  color: var(--admin-article-text);
   font-family: var(--admin-font-sans);
   font-size: 1rem;
   font-weight: 400;
@@ -47,59 +907,237 @@
   text-autospace: normal;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] p {
-  margin-block: 0.75em;
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] p {
+  margin-block: 0 0.9em;
+  line-height: 1.75;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] h1,
-[data-field-type='markdown'] [contenteditable='true'] h2,
-[data-field-type='markdown'] [contenteditable='true'] h3,
-[data-field-type='markdown'] [contenteditable='true'] h4 {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] p:last-child {
+  margin-block-end: 0;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h1,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h2,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h3,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h4,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h5,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h6 {
+  color: var(--admin-article-heading);
   font-family: var(--admin-font-sans);
   font-weight: 600;
   letter-spacing: normal;
-  line-height: 1.4;
+  line-break: auto;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] h1 {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h1 {
   font-size: 1.75rem;
+  line-height: 1.35;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] h2 {
-  font-size: 1.375rem;
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h2 {
+  margin-block: 1.9em 0.55em;
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  line-height: 1.35;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] h3 {
-  font-size: 1.125rem;
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h3 {
+  margin-block: 1.75em 0.45em;
+  font-size: 1.25rem;
+  line-height: 1.45;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] h4 {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h4 {
+  margin-block: 1.5em 0.35em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h5,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h6 {
+  margin-block: 1.35em 0.3em;
   font-size: 1rem;
+  line-height: 1.55;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] blockquote {
-  margin-block: 1em;
-  padding-inline-start: 1em;
-  border-inline-start: 2px solid currentColor;
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] h6 {
+  color: var(--admin-article-meta);
 }
 
-[data-field-type='markdown'] [contenteditable='true'] code,
-[data-field-type='markdown'] .cm-content code {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] :is(h2, h3, h4, h5, h6) + :is(h3, h4, h5, h6) {
+  margin-block-start: 1em;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] strong {
+  color: var(--admin-article-heading);
+  font-weight: 700;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] a {
+  color: var(--admin-article-link);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] a:hover {
+  color: var(--admin-article-link-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] blockquote {
+  position: relative;
+  margin-block: 1.65em;
+  margin-inline: 0;
+  padding-block: 1rem;
+  padding-inline: 1.9rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--admin-article-soft);
+  color: var(--admin-article-quote);
+  font-style: normal;
+  line-height: 1.75;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] blockquote::before {
+  position: absolute;
+  inset-block: 0.95rem;
+  inset-inline-start: 0.95rem;
+  border-inline-start: 1px dashed var(--admin-article-rule-strong);
+  content: "";
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] hr {
+  block-size: 0;
+  margin-block: 2.2em;
+  border: 0;
+  border-block-start: 1px solid var(--admin-article-rule);
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] ul,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] ol {
+  margin-block: 0 1.1em;
+  padding-inline-start: 1.5em;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] li {
+  margin-block: 0.35em;
+  line-height: 1.75;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] img,
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] video {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.5rem;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] figure {
+  margin-block: 1.5em;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] figcaption {
+  margin-block-start: 0.6em;
+  color: var(--admin-article-meta);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] code,
+html[data-theme] [data-field-type="markdown"] .cm-content code {
+  padding: 0.1em 0.32em;
+  border-radius: 0.25rem;
+  background: var(--admin-article-code-bg);
+  color: var(--admin-article-code-text);
   font-family: var(--admin-font-mono);
   font-size: 0.875em;
+  font-weight: 400;
   letter-spacing: 0;
 }
 
-[data-field-type='markdown'] [contenteditable='true'] pre,
-[data-field-type='markdown'] .cm-content pre {
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] pre,
+html[data-theme] [data-field-type="markdown"] .cm-content pre {
+  margin-block: 1.5em;
+  padding: 1.125rem 1.25rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: var(--admin-article-code-block);
+  color: var(--admin-article-code-text);
   font-family: var(--admin-font-mono);
   font-size: 0.875rem;
   line-height: 1.65;
+  hyphens: none;
 }
 
-@media (max-width: 640px) {
-  [data-key-path='title'] input,
-  [data-key-path='title'] textarea {
-    font-size: 1.35rem;
+html[data-theme] [data-field-type="markdown"] [contenteditable="true"] pre code,
+html[data-theme] [data-field-type="markdown"] .cm-content pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  white-space: pre;
+}
+
+/* --------------------------------------------------------------------------
+ * 响应式
+ * -------------------------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  html[data-theme] .container.app-frame {
+    border-radius: 1.5rem;
+  }
+
+  html[data-theme] main.wrapper > .main-inner,
+  html[data-theme] .content-editor .content-area {
+    border-start-start-radius: 1.25rem;
+  }
+
+  html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.85rem 0.8rem 1.5rem;
+  }
+
+  html[data-theme] .pane[data-mode="edit"] .content > :is([role="tabpanel"], div):not([hidden]):has(> .field) > .field {
+    grid-column: 1 / -1;
+  }
+
+  html[data-theme] .content-editor .sidebar .tabs {
+    inline-size: 2.5rem;
+    margin-inline: 0.2rem;
+  }
+
+  html[data-theme] .pane[data-mode="edit"] .field-groups .tab-list {
+    padding-inline: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] *,
+  html[data-theme] *::before,
+  html[data-theme] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  html[data-theme] :is(.list-view, .table-view) .grid-body .grid-row:hover,
+  html[data-theme] .grid-view .grid-row:hover,
+  html[data-theme] .sui.button.primary:is(:hover, :focus-visible) {
+    transform: none;
   }
 }
