@@ -149,33 +149,43 @@ https://shiyi.me/admin/
 1. 在 GitHub 的 **Settings → Developer settings → Fine-grained personal access tokens** 新建令牌。
 2. 仅授权 `cyberheyu/shiyi.me` 这一个仓库，仓库权限只给 **Contents: Read and write**。
 3. 建议设置较短有效期；不要使用拥有全部仓库写权限的经典令牌。
-4. 打开 `/admin/`，选择 **Sign in with Token**，粘贴令牌。
+4. 打开 `/admin/`，选择 **使用访问令牌登录**，粘贴令牌。
 
-站点部署在 Vercel，没有配置 GitHub OAuth 中转，因此后台设置了 `auth_methods: [token]`，只保留访问令牌登录；直接点击 GitHub 登录会走 Netlify OAuth 并返回 Not found。  
+站点部署在 Cloudflare Workers，没有配置 GitHub OAuth 中转，因此后台设置了 `auth_methods: [token]`，只保留访问令牌登录；直接点击 GitHub 登录会走 Netlify OAuth 并返回 Not found。
 令牌会保存在当前浏览器的本地存储里，所以只在可信设备上使用；不用时可在 GitHub 撤销令牌。该方式适合单人站长快速起步。需要更安全的多人登录或多设备长期使用时，再部署 [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth)（Cloudflare Worker + GitHub App），在 `public/admin/config.yml` 的 backend 中配置 `base_url`，并将 `auth_methods` 改为 `[oauth, token]` 或 `[oauth]`。
 
 ### 写作流程
 
 - 在后台选择“文章”，新建内容；新文章默认是草稿。
 - 选择“拾遗”，可以发布短记、摘录或外部链接；同样默认保存为草稿。
-- 选择“定格”，在“照片与图注”中可以直接添加、删除、排序照片，设置名称、构图、地点、日期与图片；保存后写入照片数据文件。
+- 选择“定格”会直接进入照片与图注表单，可以添加、删除、排序照片，设置名称、构图、地点、日期与图片；保存后写入照片数据文件。
 - 可以上传封面图到 `public/uploads/`，也可以填写外部图片地址。
 - 保存后 CMS 会提交到 GitHub；把“草稿”关掉后，文章会在下一次部署中进入列表与 RSS。
 - 若网站托管平台已连接该 GitHub 仓库，推送 `main` 后会自动重新部署。CMS 不会直接修改线上文件。
 - 若仓库保护规则要求所有改动走 Pull Request，请改用带 PR 工作流的认证方案，或先在 CMS 之外按仓库流程操作。
 
-### 后台外观与文章预览
+### 后台外观、结构与文章预览
 
-- `public/admin/config.yml`：设置后台标题、站点 Logo、墨蓝灰主题、字体与圆角。
-- `public/admin/admin.css`：调整标题输入框、摘要和 Markdown 编辑区的字体、行高与字段排版。
-- `public/admin/preview.js`：注册文章预览模板，复用文章页的标题、摘要、封面和正文结构。
+- `public/admin/config.yml`：设置后台标题、站点 Logo、暖纸底色与深紫强调色、字体和圆角；三个栏目使用独立图标，文章默认按日期倒序，并配置线上预览地址。文章的“内容 / 发布”字段分组、拾遗的“短记 / 摘录 / 链接”条件字段也在这里定义，只影响后台显示，不改变内容文件结构。“定格”使用 Sveltia 的单例模式，点击侧栏后直接打开唯一表单，不再经过“照片与图注”文件列表。
+- `public/admin/admin.css`：重做登录卡片、顶部工具栏、集合侧栏、列表/表格卡片、编辑器标签页和字段卡片；短字段（日期、作者、草稿、精选）在宽屏两列排列，手机端恢复单列。浅色与深色模式共用一套设计变量。编辑器里的标题、摘要、正文、标题层级、引用和代码排版同步自站点的 `tokens.css` 与 `article.css`。
+- `public/admin/admin-icons.js`：通过 Kubai Icons 官方 Web Component 将后台图标替换为 Kubai 的线性图标，保留原图标节点作为无障碍与加载失败时的回退；图标库 CDN 不可用时自动继续显示 Material Symbols。
+- `public/admin/preview.js`：注册文章预览模板，复用文章页的标题、摘要、封面和正文结构；正文通过 Sveltia 内置字段渲染，避免跨 iframe 调用造成的空白预览。
 - `src/styles/admin-preview.css`：只作用于预览 iframe 的外层留白。
 - `public/admin/preview.css`：由 `pnpm build:preview-css` 自动生成，不应直接编辑；它会合并站点真实的 `tokens.css`、`base.css`、`article.css` 和预览专用样式。`pnpm dev` 与 `pnpm build` 前会自动重新生成。
 
-Sveltia CMS 固定在 `5.23.0`，避免后台 UI 随上游更新发生意外变化。预览基于 `CMS.renderRichText()`，与文章页共用设计变量；它不是线上页面的实时嵌入。
+Sveltia CMS 固定在 `5.23.0`，Kubai Icons 固定在 `0.36.0`，避免后台 UI 随上游更新发生意外变化。预览与文章页共用真实设计变量；它不是线上页面的实时嵌入。后台外观使用了该版本的结构类名与官方字段钩子，升级 CMS 版本后需要重新检查登录页、集合列表和编辑器表单。后台脚本来自 CDN，离线时无法进入后台。
 
 Sveltia 文档：[入门](https://sveltiacms.app/docs/start) · [GitHub 后端与认证](https://sveltiacms.app/docs/backends/github) · [Markdown 字段](https://sveltiacms.app/docs/fields/markdown)
 
+Kubai Icons：[官网](https://icons.kubai.design/) · [GitHub](https://github.com/kubai087/kubai-icons)（MIT）
+
 ## 部署
 
-`pnpm build` 的 `dist/` 可直接部署到任意静态托管。`/admin/` 和上传的图片会被一并复制，不需要 Node 服务端。
+站点是纯静态 Astro 输出，使用 Cloudflare Workers Static Assets 托管，不需要 Astro Cloudflare 适配器或 Worker 服务端代码。`pnpm build` 的 `dist/` 可直接部署到任意静态托管，`/admin/` 和上传的图片会被一并复制，不需要 Node 服务端。
+
+- `wrangler.jsonc`：Workers 项目名为 `shiyi-me`，静态资源目录为 `./dist`。
+- `assets.html_handling: auto-trailing-slash`：保留 Astro 的目录式路由，例如 `/writing/slug/`。
+- `assets.not_found_handling: 404-page`：未知路径返回 `dist/404.html`，同时保留 404 状态码。
+- Cloudflare Workers Builds：连接 `cyberheyu/shiyi.me` 的 `main` 分支，构建命令 `pnpm run build`，部署命令 `npx wrangler deploy`，根目录 `/`。推送到 `main` 后会自动构建并部署。
+- 本地预览 Worker：`pnpm run build` 后运行 `pnpm exec wrangler dev`。
+- 手动部署：先运行 `pnpm exec wrangler login`，再运行 `pnpm run deploy`。
